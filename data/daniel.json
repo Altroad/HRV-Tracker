@@ -1592,15 +1592,9 @@
       "ectopy": 1
     },
     {
-      "id": 384,
+      "id": 385,
       "date": "2026-11-30",
-      "hrv": 83,
-      "tag": "200-250TSS",
-      "extras": [
-        "Sauna",
-        "Cold"
-      ],
-      "ectopy": 1
+      "hrv": 83
     }
   ],
   "dayTags": {
