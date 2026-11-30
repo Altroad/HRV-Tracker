@@ -1606,7 +1606,11 @@
       "id": 386,
       "date": "2026-12-01",
       "hrv": 79,
-      "tag": "Rest"
+      "tag": "Rest",
+      "extras": [
+        "Sauna",
+        "Cold"
+      ]
     }
   ],
   "dayTags": {
