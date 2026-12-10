@@ -649,7 +649,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.7.3';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -1818,7 +1818,7 @@ function buildJournalCards(filter, search, sort, sortDir) {
       </div>`;
     }
 
-    const delAttr = r ? `data-swipe-del-id="${r.id}"` : `data-swipe-del-date="${date}"`;
+    const delAttr = `data-swipe-del-date="${date}"`;
     cards += `<div class="jnl-swipe-wrap"><div class="jnl-swipe-bg">DELETE</div><div class="jnl-card" ${delAttr}>
       <!-- Row 1: the date, with the day's verdict (grade, feel) on the right.
            Row 2: the tags, wrapping so a busy day never runs off the card. -->
@@ -2001,11 +2001,8 @@ function showJournalModal() {
         openCard = null;
         card.style.transition = 'transform 0.2s ease';
         card.style.transform = 'translateX(-100%)';
-        const delId = card.dataset.swipeDelId, delDate = card.dataset.swipeDelDate;
-        setTimeout(() => {
-          if (delId) deleteReading(delId); else deleteRHREntry(delDate);
-          refreshJournalModal();
-        }, 200);
+        const date = card.dataset.swipeDelDate;
+        setTimeout(() => { deleteDay(date); refreshJournalModal(); }, 200);
       }
       return;
     }
@@ -2973,36 +2970,21 @@ async function addEntry() {
   else                  showToast(`Logged RHR ${rhr}bpm`);
 }
 
-function deleteReading(id) {
-  const r = readings.find(r => String(r.id) === String(id));
-  if (r) {
-    const dateStillUsed = readings.some(x => String(x.id) !== String(id) && x.date === r.date);
-    if (!dateStillUsed) {
-      delete tempData[r.date]; saveTemp();
-      delete rhrData[r.date];  saveRHR();
-      delete rrData[r.date];   saveRR();
-      delete workoutData[prevDay(r.date)]; saveWorkout();
-    }
-  }
-  dropReadings(r => String(r.id) === String(id));
-  save();
-  render();
-  showToast('Reading removed');
-}
-
-function deleteRHREntry(date) {
-  if (hasTags(dayTags[date])) { dayTags[date] = {}; saveDayTags(); }
-  delete rhrData[date];
+// Swipe-delete in Analysis removes the whole day: its HRV reading and every metric,
+// the previous day's kcal shown on it, tags, feel rating, sleep and note — anything
+// that would otherwise keep its card on the list.
+function deleteDay(date) {
+  dropReadings(r => r.date === date);
+  delete rhrData[date]; delete rhrNotes[date]; saveRHR();
   delete rrData[date]; saveRR();
-  delete tempData[date];
-  delete workoutData[prevDay(date)];
-  saveRHR();
-  saveTemp();
-  saveWorkout();
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveToGitHub(), 800);
+  delete tempData[date]; saveTemp();
+  delete workoutData[prevDay(date)]; saveWorkout();
+  if (dayTags[date]) { delete dayTags[date]; saveDayTags(); }
+  delete feelData[date]; saveFeel();
+  delete sleepData[date]; saveSleep();
+  save();                                    // saves readings and queues the GitHub sync
   render();
-  showToast('RHR entry removed');
+  showToast('Day removed');
 }
 
 
@@ -4806,7 +4788,7 @@ function showInfoModal() {
       <strong>Year at a glance</strong> — switch between HRV, RHR, Kcal, Temp and Ect. Kcal and Ect colour the activity day; the others colour the morning.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">ANALYSIS TOOL</strong><br>
-      Tap <em>DATA ANALYSIS</em> for every entry with HRV, RHR, RR, temp and kcal, period averages, note search and tag filters. Tap a note to edit it; swipe an entry left and tap <em>DELETE</em> to remove it.<br><br>
+      Tap <em>DATA ANALYSIS</em> for every entry with HRV, RHR, RR, temp and kcal, period averages, note search and tag filters. Tap a note to edit it; swipe an entry left and tap <em>DELETE</em> to remove the whole day (reading, metrics, kcal, tags, feel and sleep).<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">READINESS GRADE</strong><br>
       The ring on the status card shows the day's grade: <strong>A+ · A · A−</strong> Prime (go hard), <strong>B+ · B · B−</strong> Ready (train as planned), <strong>C+ · C</strong> Steady (keep it aerobic), <strong>C−</strong> Recover (easy or rest). It starts from HRV judged against what's usual for you after yesterday's load (your last 30 days), then RHR zone, sleep (last night against your need, your 3-night sleep debt, and how restful it was), and penalties for raised breathing rate or temperature. Rules then cap it: the morning after a big day (2,500+ kcal or a 200TSS+/Race tag) can't be better than B− (C+ after a much bigger day), and two days after one — when it tends to catch up — it's capped at C+ (C after back-to-back big days, C− after three). Sick or a triple alarm means Recover.<br>
