@@ -649,7 +649,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.8.1';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -4760,7 +4760,7 @@ function showInfoModal() {
       <strong>Automatic (recommended)</strong><br>
       Your iOS Shortcut uploads the morning's Health Auto Export data to GitHub. When you open the app it collects it, runs the Overnight Capture and clears the upload — you'll see <em>Inbox found — importing…</em>. Each reading is dated from the data itself, not from when you open the app. Open the app before the next upload: a single upload file can't hold two mornings (switching the Shortcut to timestamped filenames lets missed days queue up).<br><br>
       <strong>Manual</strong><br>
-      Copy the export and tap the bottom <em>IMPORT</em> button, or paste it via ≡ → Overnight Capture. Both run the same calculation. If that date already has a reading you're asked to <em>REPLACE</em> or <em>KEEP</em>, so you can re-run a morning to dial in the capture window.<br><br>
+      Copy the export and paste it via ≡ → Overnight Capture — the same calculation the automatic upload runs. If that date already has a reading you're asked to <em>REPLACE</em> or <em>KEEP</em>, so you can re-run a morning to dial in the capture window.<br><br>
       <strong>Exports used</strong> — HRV (yesterday and this morning) and sleep analysis are required; heart rate (RHR), respiratory rate, workouts (kcal) and sleeping wrist temperature are optional. An upload with respiratory rate and sleep analysis but no HRV (e.g. a few weeks of history) just fills in respiratory rate for every night in it.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">OVERNIGHT CAPTURE — HRV</strong><br>
@@ -4804,6 +4804,7 @@ function showInfoModal() {
       Tap a tag pill (or <em>TAG</em>) on the Today panel or an Analysis entry to open the picker at the bottom of the screen. Lit options are active; tap to switch on or off, and the picker stays open until you tap outside it.<br>
       <strong>Training load</strong> — Rest, Active Recovery, &lt;100 · 100–150 · 150–200 · 200–250 · 250+ TSS, Race. One at a time.<br>
       <strong>Sick · Sauna · Cold</strong> — independent toggles that can sit alongside a training tag.<br>
+      <strong>Nap</strong> — tap once per nap on the day you take it: it counts up 1 → 4 and a fifth tap resets to 0. Each nap counts as 30 minutes of sleep (see the readiness grade).<br>
       <strong>Ectopy</strong> — one grade at a time (below).<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">ECTOPY (PACs)</strong><br>
@@ -4819,14 +4820,17 @@ function showInfoModal() {
       Tap <em>DATA ANALYSIS</em> for every entry with HRV, RHR, RR, temp and kcal, period averages, note search and tag filters. Tap a note to edit it; swipe an entry left and tap <em>DELETE</em> to remove the whole day (reading, metrics, kcal, tags, feel and sleep).<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">READINESS GRADE</strong><br>
-      The ring on the status card shows the day's grade: <strong>A+ · A · A−</strong> Prime (go hard), <strong>B+ · B · B−</strong> Ready (train as planned), <strong>C+ · C</strong> Steady (keep it aerobic), <strong>C−</strong> Recover (easy or rest). It starts from HRV judged against what's usual for you after yesterday's load (your last 30 days), then RHR zone, sleep (last night against your need, your 3-night sleep debt, and how restful it was), and penalties for raised breathing rate or temperature. Rules then cap it: the morning after a big day (2,500+ kcal or a 200TSS+/Race tag) can't be better than B− (C+ after a much bigger day), and two days after one — when it tends to catch up — it's capped at C+ (C after back-to-back big days, C− after three). Sick or a triple alarm means Recover.<br>
-      <strong>Tap the ring to tune it</strong>: Fitness, Catch-up, Sleep need and HRV ↔ RHR. Changes apply as you slide, with a 14-day strip, how often the grade agrees with your feel ratings, and a breakdown of why today got its grade. Settings sync like your data.<br><br>
+      The ring on the status card shows the day's grade: <strong>A+ · A · A−</strong> Prime (go hard), <strong>B+ · B · B−</strong> Ready (train as planned), <strong>C+ · C</strong> Steady (keep it aerobic), <strong>C−</strong> Recover (easy or rest).<br><br>
+      <strong>The score</strong> starts from HRV judged against what's usual for you after your last 3 days' load (weighted towards yesterday, compared with your last 30 days), then your RHR zone, sleep — last night against your need (an unrecorded night counts as your average), your 3-night sleep debt (naps pay it down, 30 minutes each) and how restful it was — and penalties for raised breathing rate or temperature, or a fast ramp in load.<br><br>
+      <strong>The letter</strong> comes from your own scale: the cut-offs are set from your scores so Prime is about your best 20% of mornings, Ready 45%, Steady 25%, Recover 10% (a standard scale until 60 mornings). The breakdown shows where today's score sits on it.<br><br>
+      <strong>Rules</strong> then adjust it. A big day — your usual big day (8% above your median training day), moved by your Fitness setting, or a 200TSS+ or Race tag — caps the next morning at B− (C+ after a much bigger one); two days later, when it tends to catch up, it's capped at C+ (C after back-to-back big days, C− after three, on Medium catch-up). <strong>Primed</strong>: after two easy days, with RHR at or near baseline, sleep fine and temperature and breathing normal, it's at least A− however low the HRV — HRV dips with rest, so on such a morning it reads as freshness, not fatigue. Sick or a triple alarm means Recover.<br><br>
+      <strong>Tap the ring to tune it</strong>: <em>Fitness</em> (your form, Light · Base · Good · Sweet spot · High · Over, which moves the big-day line and the catch-up), <em>Catch-up</em>, <em>Sleep need</em> and the <em>HRV</em> and <em>RHR</em> weights. Changes apply as you slide, with a 14-day strip and a breakdown of why today got its grade. <em>★ Save favourite</em> keeps your settings to come back to. Settings sync like your data.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">BASELINE 2.0</strong><br>
-      This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The rings on the status card show your 3-day HRV against baseline (outer) and your RHR zone (inner). It shares all its data with the classic version.<br><br>
+      This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's readiness grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYNC, BACKUP &amp; UPDATES</strong><br>
-      Each user's data syncs to their own file on GitHub (set via ⟳). If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items and feel; Import CSV restores it. The footer shows the app version — tap it to check for updates; a newer version also offers an <em>UPDATE READY</em> button when you return to the app.
+      Each user's data syncs to their own file on GitHub (set via ⟳). The ⟳ button shows each save: it spins while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The footer shows the app version — tap it to check for updates; a newer version also offers an <em>UPDATE READY</em> button when you return to the app.
 
     </div>
     <button class="modal-btn" style="margin-top:12px;" data-close>CLOSE</button>
@@ -5604,8 +5608,7 @@ function cycleTheme() {
 if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') applyTheme('auto'); });
 
 // ---------- v2: recovery rings & header ----------
-// Outer ring: the 3-day HRV the status reads, against baseline (baseline sits at
-// about three-quarters, so a strong week can push past it). Inner ring: RHR zone.
+// Outer ring: today's readiness grade. Inner ring: RHR zone.
 const RING_HRV_C = 2 * Math.PI * 44, RING_RHR_C = 2 * Math.PI * 32;
 let _heroShown = null;
 function updateHeroRing(hrv, color, rhrZone, rhrColor, hrvZone) {
