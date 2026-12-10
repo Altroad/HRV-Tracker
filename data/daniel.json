@@ -1997,8 +1997,8 @@
       "core": 295,
       "rem": 71,
       "awake": 26,
-      "start": "21:42",
-      "end": "04:44"
+      "start": "18:42",
+      "end": "01:44"
     }
   },
   "tune": {
@@ -3585,17 +3585,17 @@
     ]
   },
   "lastResult": {
-    "savedAt": "2026-12-10",
-    "hrv": "89",
+    "savedAt": "2026-12-11",
+    "hrv": "100",
     "hrvColor": "rgb(0, 229, 255)",
     "label": "Overnight Capture · Deep anchor + top-up · 7 readings",
     "windowInfo": "window default",
     "windowInfoVisible": true,
-    "readings": "<div class=\"calc-group\" style=\"--ncells:2\"><div class=\"calc-cell deep dropped\"><span class=\"calc-cell-t\">23:29</span><span class=\"calc-cell-v\">56</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">23:44</span><span class=\"calc-cell-v\">113</span></div></div><div class=\"calc-group\" style=\"--ncells:5\"><div class=\"calc-cell deep dropped\"><span class=\"calc-cell-t\">0:14</span><span class=\"calc-cell-v\">151</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:29</span><span class=\"calc-cell-v\">68</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:44</span><span class=\"calc-cell-v\">58</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:59</span><span class=\"calc-cell-v\">126</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">1:14</span><span class=\"calc-cell-v\">77</span></div></div>",
+    "readings": "<div class=\"calc-chip deep dropped\">20:29 · <strong>56</strong></div><div class=\"calc-chip deep\">21:14 · <strong>151</strong></div><div class=\"calc-chip core\">23:30 · <strong>89</strong></div><div class=\"calc-group\" style=\"--ncells:2\"><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:14</span><span class=\"calc-cell-v\">87</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:29</span><span class=\"calc-cell-v\">83</span></div></div><div class=\"calc-chip core\">1:14 · <strong>87</strong></div><div class=\"calc-chip core dropped\">1:44 · <strong>207</strong></div>",
     "rhrVisible": true,
-    "rhr": "40",
+    "rhr": "39",
     "rhrColor": "rgb(76, 175, 80)",
-    "rhrWindow": "3:16–3:27",
+    "rhrWindow": "0:30–0:39",
     "rhrWindowVisible": true,
     "workoutVisible": true,
     "workout": "2,279",
