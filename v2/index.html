@@ -649,7 +649,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.7.3';
+const APP_VERSION = '2.8.0';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -667,6 +667,7 @@ const GH_USER_KEY = 'hrv_github_user';
 const getRhrKey          = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_rhr_${u}_v1`                  : 'hrv_rhr_v1'; };
 const getSleepKey        = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_sleep_${u}_v1`                : 'hrv_sleep_v1'; };
 const getFeelKey         = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_feel_${u}_v1`                 : 'hrv_feel_v1'; };
+const getNapKey          = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_naps_${u}_v1`                 : 'hrv_naps_v1'; };
 const getDayTagsKey      = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_day_tags_${u}_v1`             : 'hrv_day_tags_v1'; };
 const getRemovedKey      = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_removed_${u}_v1`              : 'hrv_removed_v1'; };
 const getRhrNotesKey     = () => { const u = localStorage.getItem(GH_USER_KEY); return u ? `hrv_rhr_notes_${u}_v1`            : 'hrv_rhr_notes_v1'; };
@@ -833,6 +834,7 @@ let tempData = {};
 let rrData = {};
 let dayTags = {}; // tags for days with no HRV reading (see tagTarget)
 let feelData = {}; // morning 'how do you feel' rating per date, 1-5
+let napData = {};  // naps taken on a day (0-4), keyed by that day; 0 = cleared (survives sync merges)
 // Each night's sleep, keyed by the capture morning's date: minutes asleep (total,
 // deep, core, rem), minutes awake within the night, and when sleep started/ended.
 let sleepData = {};
@@ -1670,15 +1672,17 @@ function buildJournalCards(filter, search, sort, sortDir) {
   Object.keys(workoutData).forEach(d => { const n = new Date(d + 'T12:00:00Z'); n.setUTCDate(n.getUTCDate() + 1); dateSet.add(n.toISOString().slice(0, 10)); });
   Object.entries(dayTags).forEach(([d, t]) => { if (hasTags(t)) dateSet.add(d); });
   Object.keys(feelData).forEach(d => { if (feelOf(d)) dateSet.add(d); });
+  Object.keys(napData).forEach(d => { if (napsOn(d)) dateSet.add(d); });
 
   // Tags present in data, in TAGS definition order
   const tagSet = new Set([...readings, ...Object.values(dayTags)].flatMap(r => [r.tag, ...(r.extras || []), ectopyOf(r)?.label]).filter(Boolean));
   Object.keys(feelData).forEach(d => { const f = feelOf(d); if (f) tagSet.add(feelFilterLabel(f)); });
+  if (Object.keys(napData).some(napsOn)) tagSet.add('Nap');
   const gradeByDate = {}; readings.forEach(r => { const g = computeGrade(r.date); if (g) { gradeByDate[r.date] = g; tagSet.add('Grade · ' + g.word); } });
-  const tags = [...[...TAGS, ...LEGACY_TAGS, ...EXTRA_TAGS, ...ECTOPY_GRADES].map(t => t.label), ...FEEL_LEVELS.slice(1).map(feelFilterLabel), ...['Prime', 'Ready', 'Steady', 'Recover'].map(w => 'Grade · ' + w)].filter(l => tagSet.has(l));
+  const tags = [...[...TAGS, ...LEGACY_TAGS, ...EXTRA_TAGS, ...ECTOPY_GRADES].map(t => t.label), 'Nap', ...FEEL_LEVELS.slice(1).map(feelFilterLabel), ...['Prime', 'Ready', 'Steady', 'Recover'].map(w => 'Grade · ' + w)].filter(l => tagSet.has(l));
 
   let dates = [...dateSet].sort((a, b) => b.localeCompare(a));
-  if (filter) dates = dates.filter(date => { const r = readingByDate[date] || dayTags[date]; const f = feelOf(date); if (f && feelFilterLabel(f) === filter) return true; if (gradeByDate[date] && 'Grade · ' + gradeByDate[date].word === filter) return true; return r?.tag === filter || !!r?.extras?.includes(filter) || ectopyOf(r)?.label === filter; });
+  if (filter) dates = dates.filter(date => { const r = readingByDate[date] || dayTags[date]; const f = feelOf(date); if (f && feelFilterLabel(f) === filter) return true; if (filter === 'Nap') return napsOn(date) > 0; if (gradeByDate[date] && 'Grade · ' + gradeByDate[date].word === filter) return true; return r?.tag === filter || !!r?.extras?.includes(filter) || ectopyOf(r)?.label === filter; });
   if (search) {
     const s = search.toLowerCase();
     dates = dates.filter(date => {
@@ -1826,7 +1830,7 @@ function buildJournalCards(filter, search, sort, sortDir) {
         <span class="jnl-date">${dateStr}</span>
         <span class="jnl-badges">${gradeByDate[date] ? `<span class="tag-chip grade-chip" style="border-color:${gradeByDate[date].color};color:${gradeByDate[date].color};background:color-mix(in srgb, ${gradeByDate[date].color} 14%, transparent)">${gradeByDate[date].grade}</span>` : ''}${feelPillHtml(date, `openTagPicker(event,'${tagId}')`)}</span>
       </div>
-      <div class="jnl-tags">${ectopyPillHtml(tagsOf, `openTagPicker(event,'${tagId}')`) + extraPillsHtml(tagsOf, `openTagPicker(event,'${tagId}')`)}${tagHtml}</div>
+      <div class="jnl-tags">${ectopyPillHtml(tagsOf, `openTagPicker(event,'${tagId}')`) + extraPillsHtml(tagsOf, `openTagPicker(event,'${tagId}')`) + napPillHtml(date, `openTagPicker(event,'${tagId}')`)}${tagHtml}</div>
       <div class="jnl-metrics">${hrvHtml}${rhrHtml}${rrHtml}${tempHtml}${hasKcal ? `<div class="jnl-metric" style="cursor:pointer;" onclick="showKcalItemsModal('${activityDate}')"><div class="jnl-metric-label" style="display:flex;align-items:center;gap:3px;">KCAL<span style="font-size:7px;opacity:0.5;">✎</span></div><div class="jnl-metric-delta"></div><span class="jnl-metric-value" style="color:var(--text)">${kcalTotal.toLocaleString()}</span></div>` : `<div class="jnl-metric" style="cursor:pointer;" data-jnl-add="kcal" data-date="${date}"><div class="jnl-metric-label">KCAL</div><div class="jnl-metric-delta"></div><span class="jnl-metric-nil">—</span></div>`}</div>
       <p class="note-preview${noteVal ? '' : ' note-empty'}" onclick="openNoteEditor(this.nextElementSibling)">${noteVal ? escapeHtml(noteVal) : 'Add a note…'}</p>
       <textarea class="note-input jnl-note" rows="3" onblur="closeNoteEditor(this,'${noteId}')">${noteVal ? escapeHtml(noteVal) : ''}</textarea>
@@ -2121,6 +2125,20 @@ function loadSleep() { try { sleepData = JSON.parse(localStorage.getItem(getSlee
 function saveSleep() { try { localStorage.setItem(getSleepKey(), JSON.stringify(sleepData)); } catch {} }
 function loadFeel() { try { feelData = JSON.parse(localStorage.getItem(getFeelKey()) || '{}') || {}; } catch { feelData = {}; } }
 function saveFeel() { try { localStorage.setItem(getFeelKey(), JSON.stringify(feelData)); } catch {} }
+// Naps: wearables rarely catch them, so they're tapped in — each one counts as
+// NAP_MIN minutes of sleep for the 24 hours ending the next morning.
+const NAP_MIN = 30, NAP_MAX = 4, NAP_COLOR = '#ce93d8';
+const napsOn = date => napData[date] || 0;
+function loadNaps() { try { napData = JSON.parse(localStorage.getItem(getNapKey()) || '{}') || {}; } catch { napData = {}; } }
+function saveNaps() { try { localStorage.setItem(getNapKey(), JSON.stringify(napData)); } catch {} }
+function setNaps(date, n) {
+  napData[date] = n;                                   // 0 kept, so a cleared day survives sync merges
+  saveNaps();
+  clearTimeout(saveTimer); saveTimer = setTimeout(() => saveToGitHub(), 800);
+  render();
+  refreshJournalModal();
+}
+const napPillHtml = (date, onclick) => { const n = napsOn(date); return n ? `<span class="tag-chip" style="border-color:${NAP_COLOR};color:${NAP_COLOR};" onclick="${onclick}">NAP ×${n}</span>` : ''; };
 // Rate (or clear with null) a day's feel, then sync and refresh what shows it.
 function setFeel(date, v) {
   if (v === null) feelData[date] = 0; else feelData[date] = v; // 0 = cleared (survives sync merges)
@@ -2241,8 +2259,10 @@ function openTagPicker(e, id) {
     picker.replaceChildren(
       section('Training', 'one at a time', 2,
         TAGS.map(t => item(t, r?.tag === t.label, () => applyTag(id, r?.tag === t.label ? null : t.label)))),
-      section('Activity', '', 3,
-        EXTRA_TAGS.map(t => item(t, !!r?.extras?.includes(t.label), () => toggleExtraTag(id, t.label)))),
+      section('Activity', 'tap Nap once per nap', 4, [
+        ...EXTRA_TAGS.map(t => item(t, !!r?.extras?.includes(t.label), () => toggleExtraTag(id, t.label))),
+        (() => { const n = d ? napsOn(d) : 0;               // 0 → 1 → 2 → 3 → 4 → 0
+          return item({ label: n ? `Nap ×${n}` : 'Nap', color: NAP_COLOR }, n > 0, () => d && setNaps(d, (n + 1) % (NAP_MAX + 1))); })()]),
       section('Ectopy', '', 5,
         ECTOPY_GRADES.map(g => item({ label: g.label.replace('ECT ', ''), color: g.color }, r?.ectopy === g.grade,
           () => setEctopy(id, r?.ectopy === g.grade ? null : g.grade))), ectCaption),
@@ -2981,6 +3001,7 @@ function deleteDay(date) {
   delete workoutData[prevDay(date)]; saveWorkout();
   if (dayTags[date]) { delete dayTags[date]; saveDayTags(); }
   delete feelData[date]; saveFeel();
+  if (date in napData) { napData[date] = 0; saveNaps(); }
   delete sleepData[date]; saveSleep();
   save();                                    // saves readings and queues the GitHub sync
   render();
@@ -3068,6 +3089,7 @@ function buildCSV() {
     ...Object.keys(rrData),
     ...Object.keys(dayTags).filter(d => hasTags(dayTags[d])),
     ...Object.keys(feelData).filter(d => feelOf(d)),
+    ...Object.keys(napData).filter(d => napsOn(d)),
     ...Object.keys(sleepData),
     // kcal belongs to the morning after the activity day (as in the app)
     ...Object.keys(workoutData).map(d => { const n = new Date(d + 'T12:00:00Z'); n.setUTCDate(n.getUTCDate() + 1); return n.toISOString().slice(0, 10); })
@@ -3079,7 +3101,7 @@ function buildCSV() {
   const escField = v => (v == null || v === '') ? '' : String(v).includes(',') || String(v).includes('"') || String(v).includes('\n')
     ? `"${String(v).replace(/"/g, '""')}"` : String(v);
 
-  const rows = ['date,hrv,rhr,temp,note,tag,activities,ectopy,rr,kcal,feel,sleep'];
+  const rows = ['date,hrv,rhr,temp,note,tag,activities,ectopy,rr,kcal,feel,sleep,naps'];
   for (const date of allDates) {
     const dayReadings = hrvByDate[date] || [null];
     for (const r of dayReadings) {
@@ -3095,7 +3117,8 @@ function buildCSV() {
         rrData[date] !== undefined ? rrData[date].toFixed(1) : '',
         r === dayReadings[0] ? escField(kcalField(date)) : '',
         feelOf(date) ? feelData[date] : '',
-        sleepData[date] ? (z => `${z.total}/${z.deep}/${z.core}/${z.rem}/${z.awake ?? ''}/${z.start || ''}-${z.end || ''}`)(sleepData[date]) : ''
+        sleepData[date] ? (z => `${z.total}/${z.deep}/${z.core}/${z.rem}/${z.awake ?? ''}/${z.start || ''}-${z.end || ''}`)(sleepData[date]) : '',
+        r === dayReadings[0] && napsOn(date) ? napsOn(date) : ''
       ].join(','));
     }
   }
@@ -3169,12 +3192,12 @@ function doImportCSV(text, overlay) {
     let start = 0;
     if (lines[0].toLowerCase().startsWith('date')) start = 1;
 
-    let hrvAdded = 0, rhrAdded = 0, tempAdded = 0, rrAdded = 0, kcalAdded = 0, dayTagsAdded = 0, feelAdded = 0, sleepAdded = 0, skipped = 0;
+    let hrvAdded = 0, rhrAdded = 0, tempAdded = 0, rrAdded = 0, kcalAdded = 0, dayTagsAdded = 0, feelAdded = 0, sleepAdded = 0, napsAdded = 0, skipped = 0;
 
     for (let i = start; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) continue;
-      const [dateStr, hrvStr, rhrStr, tempStr, note, tag, activities, ectopy, rrStr, kcalStr, feelStr, sleepStr] = parseCSVLine(line);
+      const [dateStr, hrvStr, rhrStr, tempStr, note, tag, activities, ectopy, rrStr, kcalStr, feelStr, sleepStr, napStr] = parseCSVLine(line);
       const date = (dateStr || '').trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
 
@@ -3228,6 +3251,7 @@ function doImportCSV(text, overlay) {
       if (items.length && !(actDate in workoutData)) { workoutData[actDate] = items; kcalAdded++; }
 
       if (/^[1-5]$/.test((feelStr || '').trim()) && !feelOf(date)) { feelData[date] = Number(feelStr.trim()); feelAdded++; }
+      if (/^[1-4]$/.test((napStr || '').trim()) && !napsOn(date)) { napData[date] = Number(napStr.trim()); napsAdded++; }
 
       // Sleep: "total/deep/core/rem/awake/start-end" in minutes
       const sm = (sleepStr || '').trim().match(/^(\d+)\/(\d+)\/(\d+)\/(\d+)\/(\d*)\/(\d{2}:\d{2})?-(\d{2}:\d{2})?$/);
@@ -3245,7 +3269,8 @@ function doImportCSV(text, overlay) {
     if (dayTagsAdded) saveDayTags();
     if (feelAdded) saveFeel();
     if (sleepAdded) saveSleep();
-    if (!hrvAdded && (rhrAdded || tempAdded || rrAdded || kcalAdded || dayTagsAdded || feelAdded || sleepAdded)) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveToGitHub(), 800); }
+    if (napsAdded) saveNaps();
+    if (!hrvAdded && (rhrAdded || tempAdded || rrAdded || kcalAdded || dayTagsAdded || feelAdded || sleepAdded || napsAdded)) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveToGitHub(), 800); }
     overlay.remove();
     render();
 
@@ -3257,6 +3282,7 @@ function doImportCSV(text, overlay) {
     if (kcalAdded) parts.push(`${kcalAdded} Kcal`);
     if (feelAdded) parts.push(`${feelAdded} Feel`);
     if (sleepAdded) parts.push(`${sleepAdded} Sleep`);
+    if (napsAdded) parts.push(`${napsAdded} Naps`);
     showToast(parts.length ? `Added: ${parts.join(' + ')}${skipped ? ` · ${skipped} skipped` : ''}` : 'Nothing new to import');
   } catch {
     showToast('Could not parse CSV');
@@ -4131,6 +4157,7 @@ async function loadFromGitHub() {
     dayTags     = { ...((!Array.isArray(data) && data.dayTags) || {}), ...dayTags };
     saveDayTags();
     feelData    = { ...((!Array.isArray(data) && data.feel) || {}), ...feelData };
+    napData     = { ...((!Array.isArray(data) && data.naps) || {}), ...napData }; saveNaps();
     sleepData   = { ...((!Array.isArray(data) && data.sleep) || {}), ...sleepData };
     saveSleep();
     if (!Array.isArray(data) && data.tune && (data.tune.updatedAt || 0) > (tuneSettings.updatedAt || 0)) { tuneSettings = { ...TUNE_DEFAULTS, ...migrateTune({ ...data.tune }) }; saveTune(false); }
@@ -4229,6 +4256,7 @@ async function mergeRemoteChanges() {
     rrData      = { ...remoteRr,      ...rrData      };
     dayTags     = { ...((!Array.isArray(data) && data.dayTags) || {}), ...dayTags };
     feelData    = { ...((!Array.isArray(data) && data.feel) || {}), ...feelData };
+    napData     = { ...((!Array.isArray(data) && data.naps) || {}), ...napData }; saveNaps();
     sleepData   = { ...((!Array.isArray(data) && data.sleep) || {}), ...sleepData };
     saveSleep();
     if (!Array.isArray(data) && data.tune && (data.tune.updatedAt || 0) > (tuneSettings.updatedAt || 0)) { tuneSettings = { ...TUNE_DEFAULTS, ...migrateTune({ ...data.tune }) }; saveTune(false); }
@@ -4276,7 +4304,7 @@ async function putToGitHub(attempt = 0) {
   const lastResultRaw = localStorage.getItem(getLastResultKey());
   let lastResult = null;
   if (lastResultRaw) { try { lastResult = JSON.parse(lastResultRaw); } catch {} }
-  const payload = { readings, dayTags, feel: feelData, sleep: sleepData, tune: tuneSettings, rhr: rhrData, rhrNotes, rr: rrData, rrBaseline, rrBaselineSetDate, temp: tempData, tempBaseline, tempBaselineSetDate, workout: workoutData, lastResult };
+  const payload = { readings, dayTags, feel: feelData, naps: napData, sleep: sleepData, tune: tuneSettings, rhr: rhrData, rhrNotes, rr: rrData, rrBaseline, rrBaselineSetDate, temp: tempData, tempBaseline, tempBaselineSetDate, workout: workoutData, lastResult };
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
   const body = { message: 'Update HRV readings', content };
   if (ghFileSha) body.sha = ghFileSha;
@@ -4356,7 +4384,7 @@ function showSyncModal() {
     localStorage.setItem(GH_PAT_KEY, token);
     ghFileSha = null;
     readings = [];
-    rhrData = {}; rhrNotes = {}; rrData = {}; dayTags = {}; feelData = {}; sleepData = {}; tempData = {}; workoutData = {};
+    rhrData = {}; rhrNotes = {}; rrData = {}; dayTags = {}; feelData = {}; napData = {}; sleepData = {}; tempData = {}; workoutData = {};
     loadTune();
     removedReadings = loadRemoved();
     tempBaseline = null; tempBaselineSetDate = null;
@@ -5185,6 +5213,17 @@ function avgSleep() {
   return _avgSleep;
 }
 const nightTotal = d => sleepData[d]?.total || avgSleep();
+// Sleep debt over the 3 nights ending morning `date`: each night's shortfall against
+// your need (a long night doesn't bank credit), less the naps taken across those days,
+// which pay the debt down whichever night was short. Averaged per night.
+function sleepDebt(date, need) {
+  const nights = [0, 1, 2].map(i => nightTotal(isoAdd(date, -i)));
+  if (!nights.every(Boolean)) return null;
+  const nNaps = [1, 2, 3].reduce((a, i) => a + napsOn(isoAdd(date, -i)), 0);
+  const owed = nights.reduce((a, m) => a + Math.max(0, need - m), 0);
+  return { short: Math.max(0, owed - nNaps * NAP_MIN) / 3, nNaps,
+    nAssumed: [0, 1, 2].filter(i => !sleepData[isoAdd(date, -i)]?.total).length };
+}
 // Your usual sleep: average of stored nights (needs 5), else 7h 30m.
 function sleepNeedFor(t = tuneSettings) {
   if (t.sleepNeed) return t.sleepNeed;
@@ -5255,13 +5294,14 @@ function computeGrade(date, t = tuneSettings, scoreOnly = false) {
     const pts = lastNight >= need ? 6 : -Math.min(30, (need - lastNight) / 60 * 10);
     parts.push({ label: 'Sleep', detail: assumedNight ? `not recorded — assumed ${fmtHM(lastNight)} (your average) vs ${fmtHM(need)} need` : `${fmtHM(lastNight)} vs ${fmtHM(need)} need`, pts });
     score += pts;
-    // Debt: average shortfall over the last 3 nights (unrecorded ones assumed average)
-    const recent = [0, 1, 2].map(i => nightTotal(isoAdd(date, -i)));
-    const nAssumed = [0, 1, 2].filter(i => !sleepData[isoAdd(date, -i)]?.total).length;
-    {
-      const short = recent.reduce((a, m) => a + Math.max(0, need - m), 0) / recent.length;
+    // Debt: average shortfall over the last 3 nights (unrecorded ones assumed average),
+    // paid down by the naps taken across those days.
+    const debt = sleepDebt(date, need);
+    if (debt) {
+      const { short, nAssumed, nNaps } = debt;
       const dpts = -Math.min(12, short / 60 * 8);
-      parts.push({ label: 'Debt', detail: (short >= 5 ? `averaging ${fmtHM(short)} short over 3 nights` : 'on track over 3 nights') + (nAssumed ? ` (${nAssumed} assumed)` : ''), pts: dpts });
+      const notes = [nAssumed && `${nAssumed} assumed`, nNaps && `incl. ${nNaps} nap${nNaps > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+      parts.push({ label: 'Debt', detail: (short >= 5 ? `averaging ${fmtHM(short)} short over 3 nights` : 'on track over 3 nights') + (notes ? ` (${notes})` : ''), pts: dpts });
       score += dpts;
     }
     // Quality: deep + REM share against your usual (needs 5 other nights), and time awake
@@ -5333,8 +5373,7 @@ function computeGrade(date, t = tuneSettings, scoreOnly = false) {
   const two = [1, 2].map(i => activityLoad(isoAdd(date, -i), t));
   const fitP = fitnessFor(date), avg2 = (two[0].kcal + two[1].kcal) / 2;
   const easy = two.every(a => !a.big) && (fitP ? avg2 <= 0.7 * fitP.ctl : avg2 < 1500);
-  const nights = [0, 1, 2].map(i => nightTotal(isoAdd(date, -i))).filter(Boolean);
-  const avgShort = nights.length ? nights.reduce((a, m) => a + Math.max(0, need - m), 0) / nights.length : 0;
+  const avgShort = sleepDebt(date, need)?.short ?? 0;
   const checks = {
     'easy 2 days': easy,
     'RHR': rhr !== undefined && rhr - rhrBaseline <= 1,
@@ -5639,6 +5678,7 @@ async function init() {
   loadRR();
   loadDayTags();
   loadFeel();
+  loadNaps();
   loadSleep();
   loadTune();
   loadTemp();
