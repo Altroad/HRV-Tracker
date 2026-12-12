@@ -101,14 +101,20 @@
   .icon-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .icon-btn:hover { color:var(--accent); }
   .sync-btn.active { color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
-  /* Routine sync shows on the ⟳ button instead of a toast: spins while saving, a green
+  /* Routine sync shows on the cloud button instead of a toast: pulses while saving, a green
      flash when saved, a red dot after a failed save until the next one succeeds. */
   .sync-btn { position:relative; }
-  .sync-btn.syncing svg { animation:syncSpin 1s linear infinite; }
+  /* Cloud with a tick when sync is connected, crossed out when it isn't; it pulses
+     while a save is going up. */
+  .sync-btn .ic-on, .sync-btn.active .ic-off { display:none; }
+  .sync-btn.active .ic-on { display:block; }
+  .sync-btn.syncing svg { animation:syncPulse 1.1s ease-in-out infinite; }
+  @keyframes syncPulse { 50% { opacity:.3; transform:translateY(-1px); } }
   .sync-btn.synced { color:var(--green); border-color:color-mix(in srgb, var(--green) 50%, transparent); }
   .sync-btn.sync-failed::after { content:''; position:absolute; top:3px; right:3px; width:8px; height:8px; border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--surface); }
   @keyframes syncSpin { to { transform:rotate(-360deg); } }
   @media (prefers-reduced-motion: reduce) { .sync-btn.syncing svg { animation:none; opacity:.5; } }
+  .sync-btn:not(.active) { color:var(--muted); }
 
   /* ---------- Panel 1: baselines strip ---------- */
   .baseline-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); margin-bottom:12px; }
@@ -458,7 +464,7 @@
   </div>
   <div class="hdr-actions">
     <button class="icon-btn theme-btn" id="themeBtn" aria-label="Theme" title="Theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
-    <button class="icon-btn sync-btn" id="syncBtn" title="GitHub sync" aria-label="GitHub sync"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button>
+    <button class="icon-btn sync-btn" id="syncBtn" title="GitHub sync" aria-label="GitHub sync"><svg class="ic-on" viewBox="0 0 24 24"><path d="M7 18.5h10a4.25 4.25 0 0 0 .55-8.46A5.75 5.75 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/><path d="M9.4 14.1l1.9 1.9 3.4-3.5"/></svg><svg class="ic-off" viewBox="0 0 24 24"><path d="M7 18.5h10a4.25 4.25 0 0 0 .55-8.46A5.75 5.75 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/><path d="M3.5 3.5l17 17"/></svg></button>
     <button class="icon-btn info-btn" id="infoBtn" aria-label="About" title="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></svg></button>
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -667,7 +673,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.9.3';
+const APP_VERSION = '2.9.4';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -1121,7 +1127,7 @@ function showToast(msg, ms = 2200) {
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
-// Sync state on the ⟳ button: 'syncing' | 'synced' | 'failed'
+// Sync state on the cloud button: 'syncing' | 'synced' | 'failed'
 let _syncFlashTimer = null;
 function setSyncState(state) {
   const b = $('syncBtn'); if (!b) return;
@@ -4357,7 +4363,7 @@ async function putToGitHub(attempt = 0) {
     return putToGitHub(1);
   }
   const status = res ? `HTTP ${res.status}` : 'network error';
-  showToast(`GitHub save failed (${status}) — tap ⟳ to check token`, 4000);
+  showToast(`GitHub save failed (${status}) — tap the cloud to check your token`, 4000);
   return false;
 }
 
@@ -4365,8 +4371,8 @@ function updateSyncStatus() {
   const btn = $('syncBtn');
   if (!btn) return;
   const user = getGHUser();
-  if (getGHToken()) { btn.classList.add('active'); btn.title = `GitHub sync active (${user || 'default'}) — tap to reconfigure`; }
-  else { btn.classList.remove('active'); btn.title = 'Set up GitHub sync'; }
+  if (getGHToken()) { btn.classList.add('active'); btn.title = `GitHub sync connected (${user || 'default'}) — tap to reconfigure`; btn.setAttribute('aria-label', 'GitHub sync connected'); }
+  else { btn.classList.remove('active'); btn.title = 'GitHub sync not connected — tap to set up'; btn.setAttribute('aria-label', 'GitHub sync not connected'); }
 }
 
 function showSyncModal() {
@@ -4863,7 +4869,7 @@ function showInfoModal() {
       This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's readiness grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYNC, BACKUP &amp; UPDATES</strong><br>
-      Each user's data syncs to their own file on GitHub (set via ⟳). The ⟳ button shows each save: it spins while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.
+      Each user's data syncs to their own file on GitHub, set up from the <em>cloud</em> button at the top: a cloud with a tick means sync is connected, a crossed-out cloud means it isn't. It also shows each save: it pulses while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.
 
     </div>
     <button class="modal-btn" style="margin-top:12px;" data-close>CLOSE</button>

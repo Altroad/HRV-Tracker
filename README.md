@@ -171,9 +171,9 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 ## Sync, backup & updates
 
-- **GitHub sync** (set via ⟳): each user's data is stored in `data/<user>.json`. The token is kept in the browser only.
+- **GitHub sync** (set via the cloud button in v2, ⟳ in the classic app — a cloud with a tick means connected, a crossed-out cloud means not connected): each user's data is stored in `data/<user>.json`. The token is kept in the browser only.
 - **Merging:** there's one reading per date. If an entry changed in two places, this device's version wins. Entries deleted or replaced on a device are remembered, so a sync can't bring them back.
-- **Saving:** saves run one at a time. Changes made during an upload go up together in one follow-up save, and a dropped connection gets one quiet retry. In v2 the ⟳ button shows each save (spinning while saving, a green flash when saved, a red dot after a failed save until the next one succeeds) instead of a popup.
+- **Saving:** saves run one at a time. Changes made during an upload go up together in one follow-up save, and a dropped connection gets one quiet retry. In v2 the cloud button shows each save (pulsing while saving, a green flash when saved, a red dot after a failed save until the next one succeeds) instead of a popup.
 - **CSV backup:** **≡ → Export CSV** saves `Baseline_Backup.csv` with the columns `date, hrv, rhr, temp, note, tag, activities, ectopy, rr, kcal, feel, sleep, naps`. `activities` holds Sick/Sauna/Cold, `kcal` holds the previous day's items as `Name=kcal;Name=kcal`, and `sleep` holds the night as `total/deep/core/rem/awake/start-end` (minutes, then clock times). **Import CSV** restores it (adding only what's missing).
 - **Updates:** in v2 the **Update** button on the right of the bottom bar shows the app version; tap it to check. When a newer version is ready it lights up with a dot and reads **Update** — tap to load it. (The classic app shows the version in its footer and an **UPDATE READY** button.)
 
