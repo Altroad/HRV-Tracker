@@ -1728,6 +1728,11 @@
       "hrv": 47,
       "tag": "<100TSS",
       "ectopy": 1
+    },
+    {
+      "id": 398,
+      "date": "2026-12-13",
+      "hrv": 49
     }
   ],
   "dayTags": {
@@ -2038,6 +2043,15 @@
       "awake": 19,
       "start": "20:38",
       "end": "04:07"
+    },
+    "2026-12-13": {
+      "total": 379,
+      "deep": 29,
+      "core": 289,
+      "rem": 61,
+      "awake": 4,
+      "start": "22:45",
+      "end": "05:08"
     }
   },
   "tune": {
@@ -2271,7 +2285,8 @@
     "2026-12-09": 40,
     "2026-12-10": 40,
     "2026-12-11": 39,
-    "2026-12-12": 42
+    "2026-12-12": 42,
+    "2026-12-13": 41
   },
   "rhrNotes": {
     "2026-10-08": "Flight. Yesterday 239TSS pre-flight."
@@ -2366,7 +2381,8 @@
     "2026-12-09": 15.7,
     "2026-12-10": 15.7,
     "2026-12-11": 15.4,
-    "2026-12-12": 16.3
+    "2026-12-12": 16.3,
+    "2026-12-13": 15.5
   },
   "rrBaseline": null,
   "rrBaselineSetDate": null,
@@ -2576,7 +2592,8 @@
     "2026-12-09": 36.75532913208008,
     "2026-12-10": 36.39689636230469,
     "2026-12-11": 36.097434997558594,
-    "2026-12-12": 36.6405029296875
+    "2026-12-12": 36.6405029296875,
+    "2026-12-13": 36.319122314453125
   },
   "tempBaseline": 36.45,
   "tempBaselineSetDate": "2026-05-18",
@@ -3639,32 +3656,38 @@
         "name": "Activity",
         "kcal": 1256
       }
+    ],
+    "2026-12-12": [
+      {
+        "name": "Activity",
+        "kcal": 2435
+      }
     ]
   },
   "lastResult": {
-    "savedAt": "2026-12-12",
-    "hrv": "47",
+    "savedAt": "2026-12-13",
+    "hrv": "49",
     "hrvColor": "rgb(244, 67, 54)",
     "label": "Overnight Capture · Deep anchor + top-up · 7 readings",
     "windowInfo": "window default",
     "windowInfoVisible": true,
-    "readings": "<div class=\"calc-chip deep\">21:14 · <strong>35</strong></div><div class=\"calc-chip deep dropped\">22:29 · <strong>29</strong></div><div class=\"calc-chip core dropped\">23:45 · <strong>83</strong></div><div class=\"calc-group\" style=\"--ncells:3\"><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:14</span><span class=\"calc-cell-v\">36</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:29</span><span class=\"calc-cell-v\">57</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:44</span><span class=\"calc-cell-v\">36</span></div></div><div class=\"calc-chip core\">1:44 · <strong>69</strong></div>",
+    "readings": "<div class=\"calc-chip deep\">23:14 · <strong>47</strong></div><div class=\"calc-chip core\">23:44 · <strong>61</strong></div><div class=\"calc-group\" style=\"--ncells:4\"><div class=\"calc-cell core dropped\"><span class=\"calc-cell-t\">0:14</span><span class=\"calc-cell-v\">33</span></div><div class=\"calc-cell deep\"><span class=\"calc-cell-t\">0:29</span><span class=\"calc-cell-v\">33</span></div><div class=\"calc-cell core dropped\"><span class=\"calc-cell-t\">0:44</span><span class=\"calc-cell-v\">88</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:59</span><span class=\"calc-cell-v\">54</span></div></div><div class=\"calc-chip core\">1:44 · <strong>49</strong></div>",
     "rhrVisible": true,
-    "rhr": "42",
-    "rhrColor": "rgb(255, 171, 0)",
-    "rhrWindow": "2:56–3:06",
+    "rhr": "41",
+    "rhrColor": "rgb(76, 175, 80)",
+    "rhrWindow": "2:23–2:35",
     "rhrWindowVisible": true,
     "workoutVisible": true,
-    "workout": "1,256",
+    "workout": "2,435",
     "tempVisible": true,
-    "temp": "36.64",
+    "temp": "36.32",
     "tempColor": "rgb(230, 124, 138)",
-    "tempDelta": "+0.21°",
+    "tempDelta": "-0.11°",
     "tempDeltaColor": "rgb(230, 124, 138)",
     "tempDeltaVisible": true,
     "sleepVisible": true,
-    "sleep": "<span style=\"color:var(--text);opacity:0.6;margin-right:3px\">T</span><span style=\"color:var(--text)\">7h 10m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#6686ff;opacity:0.6;margin-right:3px\">D</span><span style=\"color:#6686ff\">32m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#00e5ff;opacity:0.6;margin-right:3px\">C</span><span style=\"color:#00e5ff\">4h 26m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#ce93d8;opacity:0.6;margin-right:3px\">R</span><span style=\"color:#ce93d8\">2h 11m</span>",
-    "sleepNums": "{\"total\":429.58333333333337,\"deep\":31.983333333333334,\"core\":266.23333333333335,\"rem\":131.36666666666667}",
-    "sleepStages": "{\"segs\":[{\"type\":\"deep\",\"start\":1796994228000,\"end\":1796995637000},{\"type\":\"deep\",\"start\":1796999293000,\"end\":1796999653000},{\"type\":\"deep\",\"start\":1797000492000,\"end\":1797000642000},{\"type\":\"core\",\"start\":1796992730000,\"end\":1796994228000},{\"type\":\"core\",\"start\":1796995637000,\"end\":1796995817000},{\"type\":\"core\",\"start\":1796997555000,\"end\":1796999293000},{\"type\":\"core\",\"start\":1796999653000,\"end\":1797000492000},{\"type\":\"core\",\"start\":1797000642000,\"end\":1797002380000},{\"type\":\"core\",\"start\":1797003519000,\"end\":1797008075000},{\"type\":\"core\",\"start\":1797009334000,\"end\":1797009514000},{\"type\":\"core\",\"start\":1797010503000,\"end\":1797013830000},{\"type\":\"core\",\"start\":1797014159000,\"end\":1797014609000},{\"type\":\"core\",\"start\":1797017426000,\"end\":1797018385000},{\"type\":\"core\",\"start\":1797019135000,\"end\":1797019644000},{\"type\":\"rem\",\"start\":1796995817000,\"end\":1796997555000},{\"type\":\"rem\",\"start\":1797002380000,\"end\":1797003519000},{\"type\":\"rem\",\"start\":1797008075000,\"end\":1797009274000},{\"type\":\"rem\",\"start\":1797009514000,\"end\":1797010503000},{\"type\":\"rem\",\"start\":1797014609000,\"end\":1797017426000}],\"winStart\":1796992730000,\"winEnd\":1797019644000}"
+    "sleep": "<span style=\"color:var(--text);opacity:0.6;margin-right:3px\">T</span><span style=\"color:var(--text)\">6h 19m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#6686ff;opacity:0.6;margin-right:3px\">D</span><span style=\"color:#6686ff\">29m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#00e5ff;opacity:0.6;margin-right:3px\">C</span><span style=\"color:#00e5ff\">4h 49m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#ce93d8;opacity:0.6;margin-right:3px\">R</span><span style=\"color:#ce93d8\">1h 1m</span>",
+    "sleepNums": "{\"total\":379.1333333333334,\"deep\":29.46666666666667,\"core\":288.7166666666667,\"rem\":60.95}",
+    "sleepStages": "{\"segs\":[{\"type\":\"deep\",\"start\":1797088056000,\"end\":1797088715000},{\"type\":\"deep\",\"start\":1797092552000,\"end\":1797092612000},{\"type\":\"deep\",\"start\":1797092672000,\"end\":1797093721000},{\"type\":\"core\",\"start\":1797086947000,\"end\":1797087037000},{\"type\":\"core\",\"start\":1797087127000,\"end\":1797088056000},{\"type\":\"core\",\"start\":1797088715000,\"end\":1797092552000},{\"type\":\"core\",\"start\":1797092612000,\"end\":1797092672000},{\"type\":\"core\",\"start\":1797093721000,\"end\":1797095519000},{\"type\":\"core\",\"start\":1797096628000,\"end\":1797100734000},{\"type\":\"core\",\"start\":1797101663000,\"end\":1797101963000},{\"type\":\"core\",\"start\":1797102053000,\"end\":1797105170000},{\"type\":\"core\",\"start\":1797106099000,\"end\":1797106278000},{\"type\":\"core\",\"start\":1797106728000,\"end\":1797106998000},{\"type\":\"core\",\"start\":1797107058000,\"end\":1797109695000},{\"type\":\"rem\",\"start\":1797086707000,\"end\":1797086947000},{\"type\":\"rem\",\"start\":1797095519000,\"end\":1797096628000},{\"type\":\"rem\",\"start\":1797100734000,\"end\":1797101663000},{\"type\":\"rem\",\"start\":1797105170000,\"end\":1797106099000},{\"type\":\"rem\",\"start\":1797106278000,\"end\":1797106728000}],\"winStart\":1797086707000,\"winEnd\":1797109695000}"
   }
 }
