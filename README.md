@@ -13,7 +13,7 @@ It runs entirely in the browser as an installable PWA, with no server and no acc
 A redesigned interface runs alongside the classic app at **https://altroad.github.io/HRV-Tracker/v2/** (files in `v2/`). It has every feature of the classic version and reads and writes the same data, so both can be used interchangeably.
 
 - **Light and dark themes**: the theme button cycles Auto (follows the phone), Light and Dark.
-- **Tab bar** at the bottom: **Today** and **Data Analysis** (replacing the Data Analysis button). Tapping the tab you're on scrolls back to the top; it steps aside for sheets, the tag picker and the keyboard.
+- **Tab bar** at the bottom: **Today**, **Data Analysis** and **Update** (replacing the Data Analysis button and the version link). Tapping the tab you're on scrolls back to the top; it steps aside for sheets, the tag picker and the keyboard.
 - **Readiness ring** on the status card: today's grade (outer, tap to tune) and RHR zone (inner).
 - Rounded cards, segmented controls, bottom-sheet menus and gentle animations (switched off when the phone's *Reduce Motion* is on).
 - It can be added to the home screen separately, as **Baseline 2**.
@@ -174,7 +174,7 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 - **Merging:** there's one reading per date. If an entry changed in two places, this device's version wins. Entries deleted or replaced on a device are remembered, so a sync can't bring them back.
 - **Saving:** saves run one at a time. Changes made during an upload go up together in one follow-up save, and a dropped connection gets one quiet retry. In v2 the ⟳ button shows each save (spinning while saving, a green flash when saved, a red dot after a failed save until the next one succeeds) instead of a popup.
 - **CSV backup:** **≡ → Export CSV** saves `Baseline_Backup.csv` with the columns `date, hrv, rhr, temp, note, tag, activities, ectopy, rr, kcal, feel, sleep, naps`. `activities` holds Sick/Sauna/Cold, `kcal` holds the previous day's items as `Name=kcal;Name=kcal`, and `sleep` holds the night as `total/deep/core/rem/awake/start-end` (minutes, then clock times). **Import CSV** restores it (adding only what's missing).
-- **Updates:** the footer shows the app version (tap it to check). A newer version shows an **UPDATE READY** button.
+- **Updates:** in v2 the **Update** button on the right of the bottom bar shows the app version; tap it to check. When a newer version is ready it lights up with a dot and reads **Update** — tap to load it. (The classic app shows the version in its footer and an **UPDATE READY** button.)
 
 ---
 

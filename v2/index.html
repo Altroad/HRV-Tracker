@@ -148,9 +148,6 @@
   .today-card.pressed, .status-bar.pressed { transform:scale(0.982); }
   .menu-btn:active, .sync-btn:active, .info-btn:active, .theme-btn:active, .range-btn:active, .modal-btn:active, .quick-add-btn:active,
   .menu-btn.pressed, .sync-btn.pressed, .info-btn.pressed, .theme-btn.pressed, .range-btn.pressed, .modal-btn.pressed, .quick-add-btn.pressed { transform:scale(0.92); }
-  #versionFooter { transition:transform .12s ease; }
-  #versionFooter:active, #versionFooter.pressed { transform:scale(0.94); }
-  .update-bar.show:active { transform:translateX(-50%) scale(0.95); }
 
   /* ---------- Panel 3: status with recovery rings ---------- */
   .status-bar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:13px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:11px; position:relative; box-shadow:var(--shadow); cursor:pointer; overflow:hidden; }
@@ -394,8 +391,6 @@
   /* ---------- Toast & floating buttons ---------- */
   .toast { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); left:50%; transform:translate(-50%, -16px); max-width:calc(100vw - 32px); text-align:center; background:var(--text); color:var(--bg); padding:11px 18px; border-radius:999px; font-family:var(--font-body); font-weight:600; font-size:13px; opacity:0; transition:opacity .3s, transform .35s var(--ease-spring); pointer-events:none; z-index:10001; box-shadow:var(--shadow-pop); max-width:calc(100vw - 32px); text-align:center; }
   .toast.show { opacity:1; transform:translate(-50%, 0); }
-  .update-bar { position:fixed; bottom:calc(env(safe-area-inset-bottom, 0px) + 60px); left:50%; transform:translateX(-50%) translateY(10px); background:var(--accent); color:var(--accent-ink); padding:12px 22px; border-radius:999px; font-family:var(--font-body); font-size:13px; font-weight:700; cursor:pointer; z-index:998; box-shadow:var(--shadow-pop); opacity:0; pointer-events:none; transition:opacity .3s, transform .35s var(--ease-spring); white-space:nowrap; }
-  .update-bar.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
 
   /* ---------- Modals: bottom sheets on phones, centred on wider screens ---------- */
   .modal-overlay { position:fixed; inset:0; background:var(--overlay); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:9999; display:flex; align-items:flex-end; justify-content:center; padding:0; animation:fadeIn .25s ease; }
@@ -419,19 +414,26 @@
   .quick-add-btn:hover, .quick-add-btn:active { background:var(--accent); color:var(--accent-ink); }
 
   /* ---------- Footer ---------- */
-  .app-footer { display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 0 18px; }
   /* Bottom tab bar: a floating glass pill above everything but sheets. The active tab
      follows what's on screen (Analysis open or not), so it's driven by CSS alone. */
-  .tab-bar { position:fixed; left:50%; bottom:max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)); transform:translateX(-50%); width:min(256px, calc(100vw - 32px)); display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:4px; border-radius:999px; z-index:10000;
+  .tab-bar { position:fixed; left:50%; bottom:max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)); transform:translateX(-50%); width:min(304px, calc(100vw - 32px)); display:grid; grid-template-columns:1fr 1fr 0.75fr; gap:3px; padding:4px; border-radius:999px; z-index:10000;
     background:color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--border); box-shadow:var(--shadow-pop); transition:opacity .2s, transform .25s var(--ease-out); }
   .tab-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:41px; border:none; border-radius:999px; background:transparent; color:var(--muted); font-family:var(--font-body); font-size:9.5px; font-weight:600; letter-spacing:0.01em; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .2s, background .2s, transform .15s var(--ease-out); }
   .tab-btn svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .tab-btn:active { transform:scale(.94); }
+  /* Update tab: shows the version; checks on tap; lights up with a dot when a new
+     version is waiting, and then one tap loads it. */
+  .tab-btn[data-tab="update"] { position:relative; font-family:var(--font-mono); font-size:9px; letter-spacing:0.02em; }
+  .tab-btn[data-tab="update"].checking svg { animation:syncSpin 1s linear infinite; }
+  .tab-btn[data-tab="update"].ok { color:var(--green); }
+  .tab-btn[data-tab="update"].fail { color:var(--red); }
+  .tab-btn[data-tab="update"].ready { color:var(--accent); font-family:var(--font-body); font-size:9.5px; font-weight:700; }
+  .tab-btn[data-tab="update"].ready::after { content:''; position:absolute; top:7px; right:calc(50% - 14px); width:7px; height:7px; border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--surface); }
+  @media (prefers-reduced-motion: reduce) { .tab-btn[data-tab="update"].checking svg { animation:none; opacity:.5; } }
   body:not(:has(.jnl-overlay)) .tab-btn[data-tab="today"], body:has(.jnl-overlay) .tab-btn[data-tab="analysis"] { color:var(--accent); background:var(--accent-soft); }
   /* Out of the way of sheets, the tag picker and the keyboard */
   body:has(.modal-overlay, .tag-picker, .jnl-overlay input:focus, .jnl-overlay textarea:focus) .tab-bar { opacity:0; pointer-events:none; transform:translate(-50%, 20px); }
   body { padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 52px); }
-  #versionFooter { text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--muted); cursor:pointer; letter-spacing:0.04em; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration:0.01ms !important; animation-delay:0ms !important; transition-duration:0.01ms !important; }
@@ -646,22 +648,19 @@
   <div id="heatmapWrap"></div>
 </div>
 
-<div class="app-footer">
-  <div id="versionFooter" onclick="checkForUpdate(true)"></div>
-</div>
 
 <nav class="tab-bar" aria-label="Sections">
   <button class="tab-btn" data-tab="today" onclick="goTab('today')" aria-label="Today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Today</button>
   <button class="tab-btn" data-tab="analysis" onclick="goTab('analysis')" aria-label="Data Analysis"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>Data Analysis</button>
+  <button class="tab-btn" data-tab="update" id="updateTab" onclick="tapUpdate()" aria-label="Check for updates"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg><span id="updateTabLbl"></span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
-<div class="update-bar" id="updateBar" onclick="location.reload()">↻ Update ready — tap to refresh</div>
 
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.9.1';
+const APP_VERSION = '2.9.2';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -1069,41 +1068,39 @@ let _updateFound = false;
 let _lastUpdateCheck = 0;
 let _checkInFlight = false;
 let _footerRevert = null;
-// The footer doubles as the check's status line: CHECKING… lands instantly on
-// tap (a network round-trip follows, so silence there invited double-taps),
-// then the colored result shows inline before reverting to the idle prompt.
-function footerIdle() {
-  const f = $('versionFooter');
-  f.textContent = `v${APP_VERSION} · TAP TO CHECK FOR UPDATES`;
-  f.style.color = '';
-}
-function footerState(text, color, revertMs) {
-  const f = $('versionFooter');
-  f.textContent = text;
-  f.style.color = color;
+// The Update tab doubles as the check's status line: Checking… lands instantly on
+// tap, then the result shows briefly before it goes back to the version number.
+// Once a new version is found it stays lit (Update, with a dot) until tapped.
+function updateTabState(state, label, revertMs) {
+  const b = $('updateTab'); if (!b) return;
+  b.classList.remove('checking', 'ok', 'fail', 'ready');
+  if (state) b.classList.add(state);
+  $('updateTabLbl').textContent = label || `v${APP_VERSION}`;
+  b.setAttribute('aria-label', state === 'ready' ? 'Update ready — tap to load it' : 'Check for updates');
   clearTimeout(_footerRevert);
-  if (revertMs) _footerRevert = setTimeout(footerIdle, revertMs);
+  if (revertMs) _footerRevert = setTimeout(() => updateTabState(null), revertMs);
 }
+function tapUpdate() { if (_updateFound) location.reload(); else checkForUpdate(true); }
 async function checkForUpdate(force) {
   if (_checkInFlight) return;
-  if (_updateFound) { if (force) $('updateBar').classList.add('show'); return; }
+  if (_updateFound) { updateTabState('ready', 'Update'); return; }
   if (!force && Date.now() - _lastUpdateCheck < 5 * 60 * 1000) return;
   _lastUpdateCheck = Date.now();
   _checkInFlight = true;
-  if (force) footerState('CHECKING…', 'var(--accent)');
+  if (force) updateTabState('checking', 'Checking…');
   try {
     const res = await fetch('index.html', { cache: 'no-store' });
     const remote = res.ok ? (await res.text()).match(/APP_VERSION = '([^']+)'/) : null;
     if (remote && remote[1] !== APP_VERSION) {
       _updateFound = true;
-      $('updateBar').classList.add('show');
-      if (force) footerState(`UPDATE FOUND — v${remote[1]}`, 'var(--accent)');
+      updateTabState('ready', 'Update');
+      if (force) showToast(`Update found — v${remote[1]} · tap Update to load it`, 3500);
     } else if (force) {
-      if (remote) footerState(`UP TO DATE ✓ v${APP_VERSION}`, '#4caf50', 2500);
-      else footerState('CHECK FAILED — TAP TO RETRY', '#f44336', 3000);
+      if (remote) updateTabState('ok', 'Up to date', 2500);
+      else updateTabState('fail', 'Failed', 3000);
     }
   } catch {
-    if (force) footerState('CHECK FAILED — TAP TO RETRY', '#f44336', 3000);
+    if (force) updateTabState('fail', 'Failed', 3000);
   } finally { _checkInFlight = false; }
 }
 
@@ -4852,7 +4849,7 @@ function showInfoModal() {
       This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's readiness grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYNC, BACKUP &amp; UPDATES</strong><br>
-      Each user's data syncs to their own file on GitHub (set via ⟳). The ⟳ button shows each save: it spins while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The footer shows the app version — tap it to check for updates; a newer version also offers an <em>UPDATE READY</em> button when you return to the app.
+      Each user's data syncs to their own file on GitHub (set via ⟳). The ⟳ button shows each save: it spins while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.
 
     </div>
     <button class="modal-btn" style="margin-top:12px;" data-close>CLOSE</button>
@@ -5680,7 +5677,7 @@ async function init() {
   setHeaderDate();
   // iOS's :active heuristic is unreliable, so drive press states directly:
   // touchstart marks the nearest pressable element, touchend/cancel clears it.
-  const PRESSABLE = '.today-card, .status-bar, .menu-btn, .sync-btn, .info-btn, .theme-btn, .range-btn, .modal-btn, .quick-add-btn, #versionFooter';
+  const PRESSABLE = '.today-card, .status-bar, .menu-btn, .sync-btn, .info-btn, .theme-btn, .range-btn, .modal-btn, .quick-add-btn';
   document.body.addEventListener('touchstart', e => {
     const el = e.target.closest && e.target.closest(PRESSABLE);
     if (el) el.classList.add('pressed');
@@ -5688,7 +5685,7 @@ async function init() {
   ['touchend', 'touchcancel'].forEach(ev => document.body.addEventListener(ev, () => {
     document.querySelectorAll('.pressed').forEach(el => el.classList.remove('pressed'));
   }, { passive: true }));
-  footerIdle();
+  updateTabState(null);
   // First launch of a new version: announce it unmissably, then remember it.
   try {
     if (localStorage.getItem('hrv_seen_version_v2') !== APP_VERSION) {
