@@ -83,7 +83,14 @@
   .pull-indicator.visible { height:28px; opacity:1; line-height:28px; }
 
   /* ---------- Header ---------- */
-  .app-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 2px 14px; }
+  /* Pinned title bar, like Oura: it sticks to the top (covering the status-bar area too)
+     and turns to frosted glass once the page scrolls under it. The greeting line sits
+     below it and scrolls away, so the pinned bar stays compact. */
+  .app-header { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin:calc(-1 * (env(safe-area-inset-top, 0px) + 14px)) -16px 0; padding:calc(env(safe-area-inset-top, 0px) + 18px) 18px 10px;
+    border-bottom:1px solid transparent; transition:background-color .25s, border-color .25s, box-shadow .25s; }
+  .app-header.stuck { background:color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border-bottom-color:var(--border); box-shadow:0 6px 20px -14px rgba(0,0,0,.35); }
+  .hdr-greet { margin:2px 2px 14px; }
   /* Wordmark: spaced capitals with a small accent tagline (letters only, no mark) */
   .hdr-title h1 { font-family:var(--font-body); font-weight:800; font-size:21px; letter-spacing:0.28em; margin-right:-0.28em; text-transform:uppercase; line-height:1; color:var(--text); }
   .hdr-tag { font-family:var(--font-body); font-size:9.5px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--accent); margin-top:6px; }
@@ -448,7 +455,6 @@
   <div class="hdr-title">
     <h1>Baseline</h1>
     <div class="hdr-tag">HRV · Recovery</div>
-    <div class="hdr-date" id="hdrDate"></div>
   </div>
   <div class="hdr-actions">
     <button class="icon-btn theme-btn" id="themeBtn" aria-label="Theme" title="Theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
@@ -457,6 +463,7 @@
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
+<div class="hdr-date hdr-greet reveal" id="hdrDate" style="--i:0"></div>
 
 <div class="baseline-row reveal" style="--i:1">
   <div class="bl-cell">
@@ -660,7 +667,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.9.2';
+const APP_VERSION = '2.9.3';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -1940,6 +1947,13 @@ function setJnlSearch(val) {
 
 // Bottom tab bar. Today closes Analysis (or, already on Today, scrolls to the top);
 // Data Analysis opens it (or, already open, scrolls its list to the top).
+// The pinned title bar turns to glass once anything scrolls beneath it.
+(() => {
+  let on = null;
+  const tick = () => { const v = window.scrollY > 4; if (v !== on) { on = v; document.querySelector('.app-header')?.classList.toggle('stuck', v); } };
+  window.addEventListener('scroll', tick, { passive: true });
+  document.addEventListener('DOMContentLoaded', tick);
+})();
 function goTab(tab) {
   const jnl = document.querySelector('.jnl-overlay');
   if (tab === 'today') {
@@ -5812,14 +5826,11 @@ async function runAutoImportText(text) {
   clearTimeout(saveTimer);
   saveToGitHub();
   // Bring the morning's result into view: the status card at the top (just under
-  // the phone's status bar) with the Today panel below it, so both read together.
+  // the pinned title bar) with the Today panel below it, so both read together.
   setTimeout(() => {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
-    document.body.appendChild(probe);
-    const safeTop = probe.offsetHeight; probe.remove();
+    const barH = document.querySelector('.app-header')?.getBoundingClientRect().height || 0;
     const el = document.querySelector('.status-bar');
-    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - safeTop - 8), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - barH - 8), behavior: 'smooth' });
   }, 200);
 }
 

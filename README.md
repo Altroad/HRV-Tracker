@@ -13,6 +13,7 @@ It runs entirely in the browser as an installable PWA, with no server and no acc
 A redesigned interface runs alongside the classic app at **https://altroad.github.io/HRV-Tracker/v2/** (files in `v2/`). It has every feature of the classic version and reads and writes the same data, so both can be used interchangeably.
 
 - **Light and dark themes**: the theme button cycles Auto (follows the phone), Light and Dark.
+- **Pinned title bar**: the BASELINE wordmark and the theme, sync, about and menu buttons stay at the top, turning to frosted glass as the page scrolls under them; the greeting line scrolls away.
 - **Tab bar** at the bottom: **Today**, **Data Analysis** and **Update** (replacing the Data Analysis button and the version link). Tapping the tab you're on scrolls back to the top; it steps aside for sheets, the tag picker and the keyboard.
 - **Readiness ring** on the status card: today's grade (outer, tap to tune) and RHR zone (inner).
 - Rounded cards, segmented controls, bottom-sheet menus and gentle animations (switched off when the phone's *Reduce Motion* is on).
