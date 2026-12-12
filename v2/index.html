@@ -357,7 +357,7 @@
   .jnl-title { font-family:var(--font-body); font-size:22px; font-weight:800; letter-spacing:-0.02em; color:var(--text); text-transform:none; }
   .jnl-entry-count { font-family:var(--font-mono); font-size:11px; color:var(--muted); }
   .jnl-close { width:34px; height:34px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); color:var(--text-2); font-size:16px; cursor:pointer; line-height:1; }
-  .jnl-body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:8px 14px calc(env(safe-area-inset-bottom, 0px) + 96px); display:flex; flex-direction:column; gap:8px; min-height:0; touch-action:pan-y; }
+  .jnl-body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:8px 14px calc(env(safe-area-inset-bottom, 0px) + 64px); display:flex; flex-direction:column; gap:8px; min-height:0; touch-action:pan-y; }
   .jnl-swipe-wrap { position:relative; overflow:hidden; border-radius:var(--radius); flex-shrink:0; transform:translateZ(0); -webkit-transform:translateZ(0); }
   .jnl-swipe-bg { position:absolute; right:0; top:0; bottom:0; width:84px; background:var(--red); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; letter-spacing:0.08em; color:#fff; opacity:0; }
   .jnl-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 12px 10px; display:flex; flex-direction:column; gap:8px; position:relative; will-change:transform; box-shadow:var(--shadow); }
@@ -394,7 +394,7 @@
   /* ---------- Toast & floating buttons ---------- */
   .toast { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); left:50%; transform:translate(-50%, -16px); max-width:calc(100vw - 32px); text-align:center; background:var(--text); color:var(--bg); padding:11px 18px; border-radius:999px; font-family:var(--font-body); font-weight:600; font-size:13px; opacity:0; transition:opacity .3s, transform .35s var(--ease-spring); pointer-events:none; z-index:10001; box-shadow:var(--shadow-pop); max-width:calc(100vw - 32px); text-align:center; }
   .toast.show { opacity:1; transform:translate(-50%, 0); }
-  .update-bar { position:fixed; bottom:calc(env(safe-area-inset-bottom, 0px) + 92px); left:50%; transform:translateX(-50%) translateY(10px); background:var(--accent); color:var(--accent-ink); padding:12px 22px; border-radius:999px; font-family:var(--font-body); font-size:13px; font-weight:700; cursor:pointer; z-index:998; box-shadow:var(--shadow-pop); opacity:0; pointer-events:none; transition:opacity .3s, transform .35s var(--ease-spring); white-space:nowrap; }
+  .update-bar { position:fixed; bottom:calc(env(safe-area-inset-bottom, 0px) + 60px); left:50%; transform:translateX(-50%) translateY(10px); background:var(--accent); color:var(--accent-ink); padding:12px 22px; border-radius:999px; font-family:var(--font-body); font-size:13px; font-weight:700; cursor:pointer; z-index:998; box-shadow:var(--shadow-pop); opacity:0; pointer-events:none; transition:opacity .3s, transform .35s var(--ease-spring); white-space:nowrap; }
   .update-bar.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
 
   /* ---------- Modals: bottom sheets on phones, centred on wider screens ---------- */
@@ -422,15 +422,15 @@
   .app-footer { display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 0 18px; }
   /* Bottom tab bar: a floating glass pill above everything but sheets. The active tab
      follows what's on screen (Analysis open or not), so it's driven by CSS alone. */
-  .tab-bar { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 10px); transform:translateX(-50%); width:min(340px, calc(100vw - 32px)); display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:6px; border-radius:999px; z-index:10000;
+  .tab-bar { position:fixed; left:50%; bottom:max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)); transform:translateX(-50%); width:min(256px, calc(100vw - 32px)); display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:4px; border-radius:999px; z-index:10000;
     background:color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); border:1px solid var(--border); box-shadow:var(--shadow-pop); transition:opacity .2s, transform .25s var(--ease-out); }
-  .tab-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:54px; border:none; border-radius:999px; background:transparent; color:var(--muted); font-family:var(--font-body); font-size:11.5px; font-weight:600; letter-spacing:0.01em; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .2s, background .2s, transform .15s var(--ease-out); }
-  .tab-btn svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tab-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:41px; border:none; border-radius:999px; background:transparent; color:var(--muted); font-family:var(--font-body); font-size:9.5px; font-weight:600; letter-spacing:0.01em; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .2s, background .2s, transform .15s var(--ease-out); }
+  .tab-btn svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .tab-btn:active { transform:scale(.94); }
   body:not(:has(.jnl-overlay)) .tab-btn[data-tab="today"], body:has(.jnl-overlay) .tab-btn[data-tab="analysis"] { color:var(--accent); background:var(--accent-soft); }
   /* Out of the way of sheets, the tag picker and the keyboard */
   body:has(.modal-overlay, .tag-picker, .jnl-overlay input:focus, .jnl-overlay textarea:focus) .tab-bar { opacity:0; pointer-events:none; transform:translate(-50%, 20px); }
-  body { padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 84px); }
+  body { padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 52px); }
   #versionFooter { text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--muted); cursor:pointer; letter-spacing:0.04em; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -661,7 +661,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.9.1';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
