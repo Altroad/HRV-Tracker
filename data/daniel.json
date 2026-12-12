@@ -1732,7 +1732,8 @@
     {
       "id": 398,
       "date": "2026-12-13",
-      "hrv": 49
+      "hrv": 49,
+      "note": "Docker wedding last night"
     }
   ],
   "dayTags": {
