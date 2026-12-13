@@ -2079,7 +2079,7 @@
   "tune": {
     "catchUp": 1,
     "fitness": 3,
-    "sleepNeed": 360,
+    "sleepNeed": 405,
     "hrvW": 0.9,
     "rhrW": 1.4,
     "favourite": {
@@ -2092,7 +2092,7 @@
       },
       "savedAt": 1795718037891
     },
-    "updatedAt": 1797118721599
+    "updatedAt": 1797195826022
   },
   "rhr": {
     "2026-05-15": 39,
