@@ -225,6 +225,18 @@
   .tw-d { color:var(--text-2); }
   .tw-p { font-family:var(--font-display); font-size:13px; text-align:right; filter:var(--zone-text-filter); }
   .tw-cap { font-size:12px; color:#f59e0b; padding:4px 0 0; filter:var(--zone-text-filter); }
+  .ref-scroll { max-height:65vh; overflow-y:auto; padding-right:4px; margin-top:6px; }
+  .ref-sec { margin-bottom:18px; }
+  .ref-h { font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); padding-bottom:6px; margin-bottom:8px; border-bottom:1px solid var(--border); filter:var(--zone-text-filter); }
+  .ref-row { display:grid; grid-template-columns:86px 1fr; gap:10px; padding:4px 0; font-size:12.5px; color:var(--text-2); line-height:1.45; }
+  .ref-row b { color:var(--text); font-weight:700; }
+  .ref-k { font-size:11.5px; font-weight:700; color:var(--text); padding-top:1px; }
+  .ref-c { filter:var(--zone-text-filter); }
+  .ref-note { font-size:11.5px; color:var(--muted); line-height:1.45; }
+  .ref-sub { margin:-2px 0 4px 96px; font-size:10.5px; }
+  .ref-sig { display:inline-block; font-family:var(--font-mono); font-size:10px; border:1px solid; border-radius:10px; padding:1px 7px; margin:2px 4px 2px 0; }
+  .ref-box { border:1px solid; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:12.5px; color:var(--text-2); line-height:1.45; }
+  .ref-box-h { font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:4px; }
   .tw-foot { font-family:var(--font-mono); font-size:10.5px; color:var(--muted); border-top:1px solid var(--border); margin-top:6px; padding-top:6px; }
   .status-copy { flex:1; min-width:0; }
   .status-kicker { font-family:var(--font-mono); font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
@@ -673,7 +685,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.9.4';
+const APP_VERSION = '2.10.0';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -2527,25 +2539,6 @@ function updateBaseline() {
   }
 }
 
-const STATUS_MESSAGES = {
-  'High,Excellent':  'Both systems optimally recovered — ideal physiological window.',
-  'High,Good':       'Strong autonomic recovery with minor cardiovascular stress — systems in good order.',
-  'High,Elevated':   'Contradictory signal — autonomic recovered but RHR elevated; suspect dehydration, heat, or early illness. If training load has been reduced, top end cardio fitness is declining.',
-  'High,High':       'Rare conflict — high HRV with significantly elevated RHR; check for illness or dehydration.',
-  'Good,Excellent':  'Well recovered with strong cardiovascular efficiency.',
-  'Good,Good':       'Solid baseline state — body handling load well.',
-  'Good,Elevated':   'Mild cumulative stress emerging — monitor the trend over coming days. If training load has been reduced, top end cardio fitness is declining.',
-  'Good,High':       'Cardiovascular strain despite adequate HRV — monitor sleep and hydration.',
-  'OK,Excellent':    'Autonomic fatigue present but cardiovascular system coping.',
-  'OK,Good':         'Moderate accumulated load — nervous system under pressure.',
-  'OK,Elevated':     'Significant dual-system stress — address sleep, nutrition, and hydration. If training load has been reduced, top end cardio fitness is declining.',
-  'OK,High':         'Clear overreaching signal — both systems compromised.',
-  'Low,Excellent':   'Autonomic suppression despite cardiovascular efficiency — common in trained athletes under chronic load; this signal can also appear during a taper.',
-  'Low,Good':        'Nervous system significantly suppressed — overreaching likely.',
-  'Low,Elevated':    'Dual-system fatigue with compounding stress — monitor closely. If training load has been reduced, top end cardio fitness is declining.',
-  'Low,High':        'Alarm state — classic overtraining or acute illness signature; monitor closely.',
-};
-
 function setStatus(hrv) {
   const vsB = hrv - BASELINE;
   let hrvZone, color;
@@ -2585,7 +2578,6 @@ function setStatus(hrv) {
     rrRaised           && 'elevated breathing rate',
   ].filter(Boolean);
   const listOf = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
-  const fallback = { High: 'High — autonomic system well recovered.', Good: 'Good — all systems should be in order.', OK: 'OK — monitor trend direction.', Low: 'Low — nervous system under pressure.' };
   let message, msgColor = color;
   if (signals.length === 4) {
     message = 'Quadruple-system alarm — suppressed HRV, elevated RHR, raised wrist temperature and elevated breathing rate. The strongest illness signature. Rest and monitor symptoms closely.';
@@ -2597,12 +2589,13 @@ function setStatus(hrv) {
     message = 'Early illness signal — wrist temperature and breathing rate both up while HRV holds. This often shows a day or two before symptoms — go easy.';
     msgColor = '#ffab00';
   } else {
-    message = rhrZone ? STATUS_MESSAGES[`${hrvZone},${rhrZone}`] : fallback[hrvZone];
-    if (tempHigh) message += ' Raised wrist temperature detected — monitor for early illness or systemic stress.';
-    if (rrDev !== null && rrDev >= 2)  message += ` Breathing rate well up (${fmtRrDev(rrDev)}) — a strong early warning of illness. Consider an easy day.`;
-    else if (rrRaised)                 message += ` Breathing rate elevated (${fmtRrDev(rrDev)}) — an early sign of illness or overreaching. Watch tomorrow's numbers.`;
-    else if (tempHigh && rrDev >= 0.5) message += ' Breathing rate slightly up too.';
-    else if (rrZone === 'Low')         message += ` Breathing rate lower than usual (${fmtRrDev(rrDev)}) — often deeper, calmer sleep or improving fitness; also normal for a while after returning from altitude.`;
+    // One voice with the ring: the line explains today's grade.
+    const g = computeGrade(latestReadingDate());
+    message = g ? gradeMessage(g) : `HRV ${hrvZone} against your baseline.`;
+    if (g) msgColor = g.color;
+    if (tempHigh && !/temperature/.test(message)) message += ' Wrist temperature raised — watch for early illness.';
+    if (rrRaised && !/breathing/.test(message))   message += ` Breathing rate up (${fmtRrDev(rrDev)}) — watch tomorrow's numbers.`;
+    else if (rrZone === 'Low')                    message += ` Breathing rate lower than usual (${fmtRrDev(rrDev)}) — often deeper, calmer sleep.`;
   }
   const txt = $('statusText');
   txt.textContent = message;
@@ -4729,62 +4722,60 @@ function showTempBaselineModal() {
 
 // ---------- Info modal ----------
 function showStatesModal() {
-  const zones = [
-    { hrv: 'High',  color: '#00e5ff', border: '#00e5ff33' },
-    { hrv: 'Good',  color: '#4caf50', border: '#4caf5033' },
-    { hrv: 'OK',    color: '#ff9800', border: '#ff980033' },
-    { hrv: 'Low',   color: '#f44336', border: '#f4433633' },
-  ];
-  const rhrZones = [
-    { label: 'Excellent', color: '#4caf50' },
-    { label: 'Good',      color: '#ffab00' },
-    { label: 'Elevated',  color: '#ff6d00' },
-    { label: 'High',      color: '#f44336' },
-  ];
-  const tempRow = `
-    <div style="display:flex;gap:10px;align-items:flex-start;margin-top:4px;opacity:0.6;">
-      <span style="flex-shrink:0;font-size:10px;color:#f44336;font-family:var(--font-mono);width:82px;margin-top:2px;">+ Temp High</span>
-      <span style="font-size:12px;color:var(--text-2);line-height:1.5;">Raised wrist temperature detected — monitor for early illness or systemic stress.</span>
-    </div>`;
-  const rrRow = `
-    <div style="display:flex;gap:10px;align-items:flex-start;margin-top:4px;opacity:0.6;">
-      <span style="flex-shrink:0;font-size:10px;color:#ff6d00;font-family:var(--font-mono);width:82px;margin-top:2px;">+ RR Elevated</span>
-      <span style="font-size:12px;color:var(--text-2);line-height:1.5;">Breathing rate elevated (+1 or more) — an early sign of illness or overreaching. Watch tomorrow's numbers. (+2 or more, High: a strong early warning — consider an easy day.) RR Low (−1 or more below) is informational only: often deeper sleep, fitness, or returning from altitude.</span>
-    </div>`;
-  const rows = zones.map(h => `
-    <div style="margin-bottom:20px;">
-      <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:${h.color};text-transform:uppercase;padding-bottom:6px;margin-bottom:10px;border-bottom:1px solid ${h.border};">HRV ${h.hrv}</div>
-      ${rhrZones.map(r => `
-      <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;">
-        <span style="flex-shrink:0;font-size:10px;color:${r.color};font-family:var(--font-mono);width:82px;margin-top:2px;">RHR ${r.label}</span>
-        <span style="font-size:12px;color:var(--text-2);line-height:1.5;">${STATUS_MESSAGES[`${h.hrv},${r.label}`]}</span>
-      </div>`).join('')}${tempRow}${rrRow}
-    </div>`).join('');
-  // Alarms: the four warning signals, and what combinations of them mean
-  const sig = (label, c) => `<span style="display:inline-block;font-size:10px;color:${c};font-family:var(--font-mono);border:1px solid ${c}55;border-radius:10px;padding:1px 7px;margin:0 4px 4px 0;">${label}</span>`;
-  const box = (title, c, bg, body) => `
-    <div style="margin-bottom:14px;padding:12px;background:${bg};border:1px solid ${c}4d;border-radius:8px;">
-      <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:${c};text-transform:uppercase;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid ${c}33;">${title}</div>
-      ${body}
-    </div>`;
-  const signalsLine = `<div style="margin-bottom:6px;">${sig('HRV Low', '#f44336')}${sig('RHR High', '#f44336')}${sig('Temp High (> +0.5°)', '#f44336')}${sig('RR Elevated (+1 or more)', '#f44336')}</div>`;
-  const tripleAlarm = `
-    <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin:4px 0 10px;">Warning signals &amp; alarms</div>
-    ${box('Early Illness Signal', '#ffab00', 'rgba(255,171,0,0.06)', `
-      <div style="margin-bottom:6px;">${sig('Temp High', '#ffab00')}${sig('RR Elevated', '#ffab00')}<span style="font-size:11px;color:var(--muted);">with HRV and RHR holding</span></div>
-      <span style="font-size:12px;color:#ffab00;line-height:1.5;">Early illness signal — wrist temperature and breathing rate both up while HRV holds. This often shows a day or two before symptoms — go easy.</span>`)}
-    ${box('Triple System Alarm', '#f44336', 'rgba(244,67,54,0.07)', `
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Any three of the four signals:</div>
-      ${signalsLine}
-      <span style="font-size:12px;color:#f44336;line-height:1.5;">Triple-system alarm — names the three that fired, e.g. suppressed HRV, elevated RHR and elevated breathing rate. Classic acute illness signature. Rest and monitor symptoms closely.</span>`)}
-    ${box('Quadruple System Alarm', '#f44336', 'rgba(244,67,54,0.12)', `
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">All four signals at once:</div>
-      ${signalsLine}
-      <span style="font-size:12px;color:#f44336;line-height:1.5;">Quadruple-system alarm — suppressed HRV, elevated RHR, raised wrist temperature and elevated breathing rate. The strongest illness signature. Rest and monitor symptoms closely.</span>`)}`;
+  // Readiness Reference: what the grade on the status card means and how it's made,
+  // with your own numbers filled in (scale, big-day line, catch-up), then the alarms
+  // and a compact zone table.
+  const t = tuneSettings, today = latestReadingDate();
+  const gc = gradeCuts(), c = gc.cuts;
+  const band = (letters, from, to, word, color, what, share) => `
+    <div class="ref-row"><span class="ref-k ref-c" style="color:${color}">${letters}</span>
+      <span><b class="ref-c" style="color:${color}">${word}</b> — ${what} <span class="ref-note">· score ${from}${to} · ~${share} of mornings</span></span></div>`;
+  const lo = i => i < c.length ? c[i] : 0, hi = i => i === 0 ? 100 : c[i - 1] - 1;
+  const grades = band('A+ · A · A−', `${lo(2)}–`, hi(0), 'Prime', COLORS.accent, 'go hard.', '20%')
+    + band('B+ · B · B−', `${lo(5)}–`, hi(3), 'Ready', COLORS.green, 'train as planned.', '45%')
+    + band('C+ · C', `${lo(7)}–`, hi(6), 'Steady', '#f59e0b', 'keep it aerobic.', '25%')
+    + band('C−', '0–', hi(8), 'Recover', COLORS.red, 'easy or rest.', '10%');
+  const row = (k, v) => `<div class="ref-row"><span class="ref-k">${k}</span><span>${v}</span></div>`;
+  const w = x => (x ?? 1) === 1 ? '' : ` (×${Number(x).toFixed(1)})`;
+  const score = row('HRV', `against what's usual for you after your last 3 days' load — up to <b>+25</b> / <b>−35</b>${w(t.hrvW)}`)
+    + row('RHR', `at or below baseline <b>+5</b> to <b>+8</b> · +2–4 bpm 0 · +5–7 <b>−12</b> · +8 or more <b>−25</b>${w(t.rhrW)}`)
+    + row('Sleep', `need met <b>+6</b> · short: <b>−10</b> per hour (to −30). An unrecorded night counts as your average.`)
+    + row('Debt', `3-night shortfall, up to <b>−12</b>. Naps pay it down, 30 min each.`)
+    + row('Quality', `deep + REM against your usual <b>±6</b> · 30+ min awake <b>−4</b>`)
+    + row('RR · Temp', `breathing +0.5 <b>−4</b> · +1 <b>−12</b> · +2 <b>−20</b> · temperature over +0.5° <b>−15</b>`)
+    + row('Ramp', `last 7 days over 30% above your 42-day load, up to <b>−8</b>`);
+  const big = today ? bigFor(isoAdd(today, -1)) : bigBase();
+  const fs = fitState(t), cu = Math.min(3, (t.catchUp ?? 2) + (t.catchUp > 0 ? fs.cu : 0));
+  const cuSteps = { 1: ['B−', 'C+', 'C'], 2: ['C+', 'C', 'C−'], 3: ['C', 'C−', 'C−'] }[cu];
+  const rules = row('Big day', `<b>${big.toLocaleString()} kcal</b> or more at your current fitness (${fs.name}), or a 200TSS+ or Race tag. The next morning is at best <b>B−</b> (<b>C+</b> if 500+ kcal over).`)
+    + row('Catch-up', !(t.catchUp > 0) ? 'off — and with it the big-day cap: no load caps at all.'
+      : cuSteps ? `two mornings after a big day, at best <b>${cuSteps[0]}</b> · after back-to-back <b>${cuSteps[1]}</b> · after three <b>${cuSteps[2]}</b> (${CATCHUP_NAMES[cu]}${cu !== t.catchUp ? `, ${CATCHUP_NAMES[t.catchUp]} moved by ${fs.name}` : ''}).`
+      : `none right now — ${fs.name} eases your ${CATCHUP_NAMES[t.catchUp]} setting off. The big-day cap still applies.`)
+    + row('Primed', `after two easy days, with RHR at or near baseline, sleep fine and temperature and breathing normal: at least <b>A−</b>, however low the HRV — it dips with rest, so here it reads as freshness.`)
+    + row('Illness', `Sick tag or three warning signals → <b>C−</b>. Temperature and breathing both up → at best <b>C</b>.`);
+  const sig = (label, col) => `<span class="ref-sig ref-c" style="color:${col};border-color:${col}66">${label}</span>`;
+  const signals = sig('HRV Low', COLORS.red) + sig('RHR High (+8)', COLORS.red) + sig('Temp > +0.5°', COLORS.red) + sig('RR +1 or more', COLORS.red);
+  const alarm = (title, col, body) => `<div class="ref-box" style="border-color:${col}55;background:color-mix(in srgb, ${col} 7%, transparent)"><div class="ref-box-h ref-c" style="color:${col}">${title}</div>${body}</div>`;
+  const alarms = `<div class="ref-note" style="margin-bottom:8px">The four warning signals: ${signals}</div>`
+    + alarm('Early illness signal', '#f59e0b', 'Temperature and breathing both up while HRV and RHR hold. Often shows a day or two before symptoms — go easy.')
+    + alarm('Triple-system alarm', COLORS.red, 'Any three of the four. A classic acute-illness signature — rest and watch for symptoms.')
+    + alarm('Quadruple-system alarm', COLORS.red, 'All four at once. The strongest illness signature — rest.');
+  const z = (k, items) => `<div class="ref-row"><span class="ref-k">${k}</span><span>${items.map(([l, col, v]) => `<span class="ref-c" style="color:${col}">${l}</span> ${v}`).join(' · ')}</span></div>`;
+  const zones = z('HRV', [['High', COLORS.accent, '≥110%'], ['Good', COLORS.green, '95–110%'], ['OK', '#f59e0b', '80–95%'], ['Low', COLORS.red, '<80%']]) + '<div class="ref-note ref-sub">of your 12-month baseline, on the 3-day average</div>'
+    + z('RHR', [['Excellent', COLORS.green, '≤+1'], ['Good', '#f59e0b', '+2–4'], ['Elevated', '#ea580c', '+5–7'], ['High', COLORS.red, '≥+8 bpm']]) + '<div class="ref-note ref-sub">against your last 90 nights</div>'
+    + z('RR', [['Low', '#3b82f6', '≤−1'], ['Normal', COLORS.green, '±1'], ['Elevated', '#ea580c', '+1–2'], ['High', COLORS.red, '≥+2']]) + '<div class="ref-note ref-sub">breaths/min against your last 30 nights · low is informational, often deeper sleep</div>'
+    + z('Temp', [['Low', '#3b82f6', '< −0.5°'], ['Normal', COLORS.green, '±0.5°'], ['High', COLORS.red, '> +0.5°']]);
+  const sec = (title, body, sub) => `<div class="ref-sec"><div class="ref-h">${title}</div>${sub ? `<div class="ref-note" style="margin:-2px 0 6px">${sub}</div>` : ''}${body}</div>`;
   openModal(`
-    <div class="modal-title">Status Reference</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:-8px;">All HRV × RHR combinations · <span style="color:#f44336">+ Temp High</span> and <span style="color:#ff6d00">+ RR Elevated</span> per category · alarms at the end</div>
-    <div style="max-height:65vh;overflow-y:auto;padding-right:4px;margin-top:4px;">${rows}${tripleAlarm}</div>
+    <div class="modal-title">Readiness Reference</div>
+    <div class="ref-note" style="margin-top:-8px">How the grade on your status card works. Tap the ring for today's breakdown and to tune it.</div>
+    <div class="ref-scroll">
+      ${sec('The grades', grades, gc.personal ? `Your own scale, from ${gc.n} mornings.` : `Standard scale until ${CALIBRATE_MIN} mornings.`)}
+      ${sec('What moves the score', score, 'It starts at 70; each of these adds or takes away.')}
+      ${sec('Rules', rules, 'Then these can hold the grade back, or lift it.')}
+      ${sec('Warning signals &amp; alarms', alarms)}
+      ${sec('Zones', zones)}
+    </div>
     <button class="modal-btn cancel" onclick="this.closest('.modal-overlay').remove()">Close</button>
   `);
 }
@@ -4815,7 +4806,7 @@ function showInfoModal() {
       The deep anchor always follows your actual deep sleep; only the top-up and RHR windows move. The Today panel shows what was applied, e.g. <em>AUTO · deep 22:16 · window default</em>.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">BASELINE, ZONES &amp; STATUS</strong><br>
-      Your HRV baseline is the average of the last 12 months of readings (all data until you have 12 months). Zones scale from it: <strong>High</strong> ≥ 110% · <strong>Good</strong> 95–110% · <strong>OK</strong> 80–95% · <strong>Low</strong> below 80%. The status message reads your latest HRV and RHR together, with a combined verdict such as <em>both systems optimally recovered</em>, and adds a note when wrist temperature or breathing rate is raised. Four warning signals — HRV Low, RHR High, temperature more than +0.5° and breathing rate +1 or more — escalate it: temperature and breathing both up while HRV holds is an <em>early illness signal</em> (amber); any three is a <em>triple-system alarm</em> and all four a <em>quadruple-system alarm</em> (red). Tap the status bar for every combination.<br><br>
+      Your HRV baseline is the average of the last 12 months of readings (all data until you have 12 months). Zones scale from it: <strong>High</strong> ≥ 110% · <strong>Good</strong> 95–110% · <strong>OK</strong> 80–95% · <strong>Low</strong> below 80%. The status line under the readiness ring explains today's grade in a sentence — the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — and adds a note when wrist temperature or breathing rate is raised. Tap the status card for the <em>Readiness Reference</em>: the grades on your own scale, what moves the score, the rules with your current numbers, the alarms and the zones. Four warning signals — HRV Low, RHR High, temperature more than +0.5° and breathing rate +1 or more — escalate it: temperature and breathing both up while HRV holds is an <em>early illness signal</em> (amber); any three is a <em>triple-system alarm</em> and all four a <em>quadruple-system alarm</em> (red). Tap the status bar for every combination.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">RESTING HEART RATE (RHR)</strong><br>
       A fitness indicator and early warning signal — a raised night can point to a late hard session, fatigue, dehydration or oncoming illness, often before symptoms. RHR is the lowest stretch of heart rate lasting at least 9 minutes (gaps up to 7 minutes bridged) between midnight and 3:30am, shifted by the capture window.<br>
@@ -5390,11 +5381,12 @@ function computeGrade(date, t = tuneSettings, scoreOnly = false) {
   let i = gradeCuts(t).cuts.findIndex(c => score >= c);
   let grade = i === -1 ? 'C−' : GRADES[i];
   const raw = grade;
+  let rule = null;                                    // the rule that set the final grade, if any
   // Load caps
   if (t.catchUp > 0) {
     if (y.big) {
       const cap = y.kcal >= y.line + 500 ? 'C+' : 'B−';
-      if (worseGrade(grade, cap) !== grade) caps.push(`Capped at ${cap}: big day yesterday (${y.kcal ? y.kcal.toLocaleString() + ' kcal' : y.tag})`);
+      if (worseGrade(grade, cap) !== grade) { caps.push(`Capped at ${cap}: big day yesterday (${y.kcal ? y.kcal.toLocaleString() + ' kcal' : y.tag})`); rule = { kind: 'bigday', cap, what: y.kcal ? `${y.kcal.toLocaleString()} kcal` : `${y.tag} day` }; }
       grade = worseGrade(grade, cap);
     } else {
       let n = 0; while (n < 7 && activityLoad(isoAdd(date, -2 - n), t).big) n++;
@@ -5402,7 +5394,7 @@ function computeGrade(date, t = tuneSettings, scoreOnly = false) {
       if (n > 0 && cu > 0) {
         const steps = { 1: ['B−', 'C+', 'C'], 2: ['C+', 'C', 'C−'], 3: ['C', 'C−', 'C−'] }[cu];
         const cap = steps[Math.min(n, 3) - 1];
-        if (worseGrade(grade, cap) !== grade) caps.push(`Capped at ${cap}: catch-up two days after ${n > 1 ? n + ' big days in a row' : 'a big day'}${cuShift ? ` (${cuShift < 0 ? 'eased' : 'firmer'}: ${fs.name})` : ''}`);
+        if (worseGrade(grade, cap) !== grade) { caps.push(`Capped at ${cap}: catch-up two days after ${n > 1 ? n + ' big days in a row' : 'a big day'}${cuShift ? ` (${cuShift < 0 ? 'eased' : 'firmer'}: ${fs.name})` : ''}`); rule = { kind: 'catchup', cap, n }; }
         grade = worseGrade(grade, cap);
       }
     }
@@ -5428,13 +5420,44 @@ function computeGrade(date, t = tuneSettings, scoreOnly = false) {
   if (primed && worseGrade(grade, 'A−') === grade && grade !== 'A−') {
     caps.push(`Primed: easy last 2 days (${two.map(a => a.kcal ? a.kcal.toLocaleString() : 'rest').join(' · ')} kcal), RHR, sleep, temp and breathing all fine${ratio < 0 ? ' — low HRV read as rest, not fatigue' : ''}`);
     grade = 'A−';
+    rule = { kind: 'primed', kcals: two.map(a => a.kcal ? a.kcal.toLocaleString() : 'rest').join(' · '), lowHrv: ratio < 0 };
   }
   // Illness
 
   const signals = [r.hrv < ZONE_OK, rhr !== undefined && rhr > rhrBaseline + 7, tDev !== null && tDev > 0.5, rrDev !== null && rrDev >= RR_ANOMALY].filter(Boolean).length;
-  if (sick || signals >= 3) { if (grade !== 'C−') caps.push(sick ? 'Recover: Sick tagged' : `Recover: ${signals}-system alarm`); grade = 'C−'; }
-  else if (tDev !== null && tDev > 0.5 && rrDev !== null && rrDev >= RR_ANOMALY) { if (worseGrade(grade, 'C') !== grade) caps.push('Capped at C: early illness signal (temp + breathing up)'); grade = worseGrade(grade, 'C'); }
-  return { date, grade, raw, score: Math.round(score), parts, caps, ...gradeBand(grade) };
+  if (sick || signals >= 3) { if (grade !== 'C−') caps.push(sick ? 'Recover: Sick tagged' : `Recover: ${signals}-system alarm`); grade = 'C−'; rule = { kind: sick ? 'sick' : 'alarm', signals }; }
+  else if (tDev !== null && tDev > 0.5 && rrDev !== null && rrDev >= RR_ANOMALY) { if (worseGrade(grade, 'C') !== grade) { caps.push('Capped at C: early illness signal (temp + breathing up)'); rule = { kind: 'illness', cap: 'C' }; } grade = worseGrade(grade, 'C'); }
+  return { date, grade, raw, score: Math.round(score), parts, caps, rule, ...gradeBand(grade) };
+}
+// The status card's line: what today's grade means and why, in one sentence or two —
+// the rule that set it if one did, otherwise the score's biggest drivers.
+const GRADE_ACTION = { Prime: 'Good day to go hard.', Ready: 'Train as planned.', Steady: 'Keep it aerobic.', Recover: 'Easy or rest.' };
+const DRIVER_PHRASE = {
+  HRV:     p => p.pts > 0 ? 'HRV above your usual for this load' : 'HRV below your usual for this load',
+  RHR:     p => p.pts > 0 ? 'RHR at baseline' : 'RHR elevated',
+  Sleep:   p => p.pts > 0 ? 'sleep need met' : 'a short night',
+  Debt:    () => 'sleep debt building',
+  Quality: p => p.pts > 0 ? 'deep, restful sleep' : 'a restless night',
+  RR:      () => 'breathing rate up',
+  Temp:    () => 'temperature raised',
+  Ramp:    () => 'load ramping fast',
+};
+function gradeMessage(g) {
+  const ru = g.rule, act = GRADE_ACTION[g.word];
+  if (ru?.kind === 'primed') return `Primed — two easy days (${ru.kcals} kcal), RHR at baseline, sleep fine.${ru.lowHrv ? ' Low HRV here reads as rest, not fatigue.' : ''} ${act}`;
+  if (ru?.kind === 'bigday') return `${g.word} — held at ${ru.cap} after yesterday's ${ru.what}. ${act}`;
+  if (ru?.kind === 'catchup') return `${g.word} — held at ${ru.cap}: two days after ${ru.n > 1 ? ru.n + ' big days in a row' : 'a big day'}, when the load tends to catch up. ${act}`;
+  if (ru?.kind === 'sick') return 'Recover — tagged Sick. Rest until it clears.';
+  if (ru?.kind === 'alarm') return `Recover — ${ru.signals} warning signals at once. Rest and watch for symptoms.`;
+  if (ru?.kind === 'illness') return 'Steady at most — temperature and breathing both up, an early illness signal. Go easy.';
+  // Reasons that point the same way as the grade: what helped a Prime morning, what
+  // held back a Steady or Recover one; a Ready morning takes the biggest either way.
+  const cand = g.parts.filter(p => !p.info && !p.muted && DRIVER_PHRASE[p.label] && Math.abs(p.pts) >= 3);
+  const dir = g.word === 'Prime' ? 1 : g.word === 'Steady' || g.word === 'Recover' ? -1 : 0;
+  const pool = dir ? (cand.some(p => Math.sign(p.pts) === dir) ? cand.filter(p => Math.sign(p.pts) === dir) : cand) : cand;
+  const drivers = pool.sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)).slice(0, 2).map(p => DRIVER_PHRASE[p.label](p));
+  const why = drivers.length ? drivers.join(', ') : 'everything close to your usual';
+  return `${g.word} — ${why}. ${act}`;
 }
 // How much each signal moved the score across your history, with the current settings.
 function gradeShares(t = tuneSettings) {

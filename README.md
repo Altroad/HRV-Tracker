@@ -117,7 +117,7 @@ A **low RR** isn't a warning. A lower sleeping rate usually means deeper, calmer
 
 ## Status & alarms
 
-The status message combines the latest **HRV zone × RHR zone** (16 messages) and adds notes for a raised temperature, an elevated or high RR, or a low RR. Four **warning signals** escalate it:
+In v2 the status line explains the readiness grade in one voice with the ring: the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — e.g. *"Ready — held at B− after yesterday's 3,067 kcal. Train as planned."* It adds a note for a raised temperature or breathing rate, or a low RR. (The classic app shows one of 16 **HRV zone × RHR zone** messages instead.) Four **warning signals** override it:
 
 > HRV Low · RHR High · Temp > +0.5° · RR +1 or more
 
@@ -127,7 +127,7 @@ The status message combines the latest **HRV zone × RHR zone** (16 messages) an
 | Any 3 of the 4 | **Triple-system alarm** (red), naming the three |
 | All 4 | **Quadruple-system alarm** (red) |
 
-Tap the status bar for every combination.
+Tap the status card for the **Readiness Reference**: the grades on your own scale, what moves the score, the rules with your current numbers (big-day line, catch-up), the alarms and a compact zone table. (In the classic app it lists every HRV × RHR combination.)
 
 ---
 
