@@ -1743,6 +1743,11 @@
       "hrv": 73,
       "tag": "<100TSS",
       "ectopy": 0
+    },
+    {
+      "id": 400,
+      "date": "2026-12-15",
+      "hrv": 74
     }
   ],
   "dayTags": {
@@ -2075,6 +2080,15 @@
       "awake": 14,
       "start": "20:41",
       "end": "03:24"
+    },
+    "2026-12-15": {
+      "total": 370,
+      "deep": 61,
+      "core": 231,
+      "rem": 77,
+      "awake": 14,
+      "start": "20:50",
+      "end": "03:15"
     }
   },
   "tune": {
@@ -2310,7 +2324,8 @@
     "2026-12-11": 39,
     "2026-12-12": 42,
     "2026-12-13": 41,
-    "2026-12-14": 39
+    "2026-12-14": 39,
+    "2026-12-15": 39
   },
   "rhrNotes": {
     "2026-10-08": "Flight. Yesterday 239TSS pre-flight."
@@ -2407,7 +2422,8 @@
     "2026-12-11": 15.4,
     "2026-12-12": 16.3,
     "2026-12-13": 15.5,
-    "2026-12-14": 15.2
+    "2026-12-14": 15.2,
+    "2026-12-15": 14.9
   },
   "rrBaseline": null,
   "rrBaselineSetDate": null,
@@ -2619,7 +2635,8 @@
     "2026-12-11": 36.097434997558594,
     "2026-12-12": 36.6405029296875,
     "2026-12-13": 36.319122314453125,
-    "2026-12-14": 36.34574890136719
+    "2026-12-14": 36.34574890136719,
+    "2026-12-15": 36.16355895996094
   },
   "tempBaseline": 36.45,
   "tempBaselineSetDate": "2026-05-18",
@@ -3694,32 +3711,38 @@
         "name": "Activity",
         "kcal": 1217
       }
+    ],
+    "2026-12-14": [
+      {
+        "name": "Activity",
+        "kcal": 2676
+      }
     ]
   },
   "lastResult": {
-    "savedAt": "2026-12-14",
-    "hrv": "73",
+    "savedAt": "2026-12-15",
+    "hrv": "74",
     "hrvColor": "rgb(255, 152, 0)",
     "label": "Overnight Capture · Deep anchor + top-up · 7 readings",
     "windowInfo": "window default",
     "windowInfoVisible": true,
-    "readings": "<div class=\"calc-chip deep\">22:44 · <strong>67</strong></div><div class=\"calc-group\" style=\"--ncells:5\"><div class=\"calc-cell core\"><span class=\"calc-cell-t\">23:44</span><span class=\"calc-cell-v\">81</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:00</span><span class=\"calc-cell-v\">64</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:14</span><span class=\"calc-cell-v\">77</span></div><div class=\"calc-cell core dropped\"><span class=\"calc-cell-t\">0:29</span><span class=\"calc-cell-v\">111</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:44</span><span class=\"calc-cell-v\">75</span></div></div><div class=\"calc-chip deep dropped\">2:44 · <strong>46</strong></div>",
+    "readings": "<div class=\"calc-chip deep\">21:29 · <strong>52</strong></div><div class=\"calc-group\" style=\"--ncells:2\"><div class=\"calc-cell deep\"><span class=\"calc-cell-t\">22:14</span><span class=\"calc-cell-v\">61</span></div><div class=\"calc-cell deep\"><span class=\"calc-cell-t\">22:29</span><span class=\"calc-cell-v\">90</span></div></div><div class=\"calc-chip core\">23:44 · <strong>101</strong></div><div class=\"calc-group\" style=\"--ncells:2\"><div class=\"calc-cell core dropped\"><span class=\"calc-cell-t\">0:15</span><span class=\"calc-cell-v\">104</span></div><div class=\"calc-cell core\"><span class=\"calc-cell-t\">0:30</span><span class=\"calc-cell-v\">69</span></div></div><div class=\"calc-chip core dropped\">1:14 · <strong>51</strong></div>",
     "rhrVisible": true,
     "rhr": "39",
     "rhrColor": "rgb(76, 175, 80)",
-    "rhrWindow": "0:00–0:10",
+    "rhrWindow": "0:19–0:28",
     "rhrWindowVisible": true,
     "workoutVisible": true,
-    "workout": "1,217",
+    "workout": "2,676",
     "tempVisible": true,
-    "temp": "36.35",
+    "temp": "36.16",
     "tempColor": "rgb(230, 124, 138)",
-    "tempDelta": "-0.08°",
+    "tempDelta": "-0.26°",
     "tempDeltaColor": "rgb(230, 124, 138)",
     "tempDeltaVisible": true,
     "sleepVisible": true,
-    "sleep": "<span style=\"color:var(--text);opacity:0.6;margin-right:3px\">T</span><span style=\"color:var(--text)\">6h 29m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#6686ff;opacity:0.6;margin-right:3px\">D</span><span style=\"color:#6686ff\">36m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#00e5ff;opacity:0.6;margin-right:3px\">C</span><span style=\"color:#00e5ff\">4h 38m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#ce93d8;opacity:0.6;margin-right:3px\">R</span><span style=\"color:#ce93d8\">1h 14m</span>",
-    "sleepNums": "{\"total\":389.15000000000003,\"deep\":36.46666666666667,\"core\":278.25,\"rem\":74.43333333333334}",
-    "sleepStages": "{\"segs\":[{\"type\":\"deep\",\"start\":1797168945000,\"end\":1797169125000},{\"type\":\"deep\",\"start\":1797172482000,\"end\":1797173980000},{\"type\":\"deep\",\"start\":1797187078000,\"end\":1797187588000},{\"type\":\"core\",\"start\":1797165678000,\"end\":1797168945000},{\"type\":\"core\",\"start\":1797169125000,\"end\":1797169814000},{\"type\":\"core\",\"start\":1797171522000,\"end\":1797172482000},{\"type\":\"core\",\"start\":1797174280000,\"end\":1797175509000},{\"type\":\"core\",\"start\":1797175599000,\"end\":1797177007000},{\"type\":\"core\",\"start\":1797177427000,\"end\":1797183122000},{\"type\":\"core\",\"start\":1797183751000,\"end\":1797184171000},{\"type\":\"core\",\"start\":1797184321000,\"end\":1797185280000},{\"type\":\"core\",\"start\":1797185609000,\"end\":1797187078000},{\"type\":\"core\",\"start\":1797187588000,\"end\":1797188187000},{\"type\":\"rem\",\"start\":1797169814000,\"end\":1797171522000},{\"type\":\"rem\",\"start\":1797177007000,\"end\":1797177427000},{\"type\":\"rem\",\"start\":1797183122000,\"end\":1797183751000},{\"type\":\"rem\",\"start\":1797188187000,\"end\":1797189896000}],\"winStart\":1797165678000,\"winEnd\":1797189896000}"
+    "sleep": "<span style=\"color:var(--text);opacity:0.6;margin-right:3px\">T</span><span style=\"color:var(--text)\">6h 10m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#6686ff;opacity:0.6;margin-right:3px\">D</span><span style=\"color:#6686ff\">1h 1m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#00e5ff;opacity:0.6;margin-right:3px\">C</span><span style=\"color:#00e5ff\">3h 51m</span><span style=\"color:var(--muted);padding:0 4px\"> · </span><span style=\"color:#ce93d8;opacity:0.6;margin-right:3px\">R</span><span style=\"color:#ce93d8\">1h 17m</span>",
+    "sleepNums": "{\"total\":370.15,\"deep\":61.41666666666667,\"core\":231.31666666666663,\"rem\":77.41666666666667}",
+    "sleepStages": "{\"segs\":[{\"type\":\"deep\",\"start\":1797254476000,\"end\":1797255405000},{\"type\":\"deep\",\"start\":1797257444000,\"end\":1797257953000},{\"type\":\"deep\",\"start\":1797258373000,\"end\":1797258822000},{\"type\":\"deep\",\"start\":1797263198000,\"end\":1797264397000},{\"type\":\"deep\",\"start\":1797270331000,\"end\":1797270930000},{\"type\":\"core\",\"start\":1797252648000,\"end\":1797253188000},{\"type\":\"core\",\"start\":1797253277000,\"end\":1797254476000},{\"type\":\"core\",\"start\":1797255465000,\"end\":1797255645000},{\"type\":\"core\",\"start\":1797255705000,\"end\":1797257444000},{\"type\":\"core\",\"start\":1797257953000,\"end\":1797258373000},{\"type\":\"core\",\"start\":1797258822000,\"end\":1797258852000},{\"type\":\"core\",\"start\":1797259122000,\"end\":1797260411000},{\"type\":\"core\",\"start\":1797261729000,\"end\":1797263198000},{\"type\":\"core\",\"start\":1797264397000,\"end\":1797265955000},{\"type\":\"core\",\"start\":1797267664000,\"end\":1797268083000},{\"type\":\"core\",\"start\":1797268113000,\"end\":1797268173000},{\"type\":\"core\",\"start\":1797268473000,\"end\":1797270331000},{\"type\":\"core\",\"start\":1797270930000,\"end\":1797271920000},{\"type\":\"core\",\"start\":1797272459000,\"end\":1797272639000},{\"type\":\"core\",\"start\":1797272939000,\"end\":1797272999000},{\"type\":\"core\",\"start\":1797273718000,\"end\":1797274497000},{\"type\":\"core\",\"start\":1797274527000,\"end\":1797275067000},{\"type\":\"core\",\"start\":1797275157000,\"end\":1797275726000},{\"type\":\"rem\",\"start\":1797255645000,\"end\":1797255705000},{\"type\":\"rem\",\"start\":1797260411000,\"end\":1797261729000},{\"type\":\"rem\",\"start\":1797265955000,\"end\":1797267664000},{\"type\":\"rem\",\"start\":1797271920000,\"end\":1797272459000},{\"type\":\"rem\",\"start\":1797272639000,\"end\":1797272939000},{\"type\":\"rem\",\"start\":1797272999000,\"end\":1797273718000}],\"winStart\":1797252648000,\"winEnd\":1797275726000}"
   }
 }
