@@ -1762,7 +1762,11 @@
       "id": 402,
       "date": "2026-12-17",
       "hrv": 85,
-      "tag": "200-250TSS"
+      "tag": "200-250TSS",
+      "extras": [
+        "Sauna",
+        "Cold"
+      ]
     }
   ],
   "dayTags": {
