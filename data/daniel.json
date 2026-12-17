@@ -1773,7 +1773,11 @@
       "id": 403,
       "date": "2026-12-18",
       "hrv": 94,
-      "tag": "<100TSS"
+      "tag": "<100TSS",
+      "extras": [
+        "Sauna",
+        "Cold"
+      ]
     }
   ],
   "dayTags": {
