@@ -1785,7 +1785,11 @@
       "date": "2026-12-19",
       "hrv": 46,
       "tag": "Active Recovery",
-      "ectopy": "X"
+      "ectopy": "X",
+      "extras": [
+        "Sauna",
+        "Cold"
+      ]
     }
   ],
   "dayTags": {
