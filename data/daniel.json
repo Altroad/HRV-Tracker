@@ -1784,7 +1784,8 @@
       "id": 404,
       "date": "2026-12-19",
       "hrv": 46,
-      "tag": "Active Recovery"
+      "tag": "Active Recovery",
+      "ectopy": "X"
     }
   ],
   "dayTags": {
