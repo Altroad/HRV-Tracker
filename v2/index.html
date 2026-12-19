@@ -701,7 +701,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.11.1';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -5376,9 +5376,11 @@ function showSymptomsModal() {
     + mk('Breathing', m.rD !== null ? `<b>${fmtRrDev(m.rD)}</b>/min vs baseline` : 'baseline still building', m.R, 'raised at +1 or more')
     + mk('RHR', m.h !== null ? `<b>${m.h >= 0 ? '+' : ''}${m.h} bpm</b> vs baseline` : 'not recorded', m.H, m.h !== null && m.h >= 5 && m.bigBefore ? 'up, but after a big day — load, not illness' : 'raised at +5 or more')
     + `<div class="sym-mk"><span>Sick tag</span><span>${sy.sickTag ? '<b>tagged</b>' : 'not tagged'}</span><span class="st" style="color:${sy.sickTag ? 'var(--red)' : 'var(--green)'}">${sy.sickTag ? 'Sick' : '—'}</span></div>`;
-  const meaning = { clear: 'No sign of illness in your overnight data.',
-    watch: `One sign is up: ${sy.why.join('; ')}. Possibly the start of something — or just a hot room, alcohol, a late meal or travel. Go easy and see what tomorrow shows.`,
-    sick: `${sy.why.join('; ')[0].toUpperCase() + sy.why.join('; ').slice(1)}. Likely unwell. Your recovery grade is held at C at best — rest, keep fluids up and skip the hard sessions until it clears.` }[sy.level];
+  // Only the current state's wording is built (Clear has no reasons to list).
+  const why = sy.why.join('; '), Why = why ? why[0].toUpperCase() + why.slice(1) + '. ' : '';
+  const meaning = sy.level === 'clear' ? 'No sign of illness in your overnight data.'
+    : sy.level === 'watch' ? `One sign is up: ${why}. Possibly the start of something — or just a hot room, alcohol, a late meal or travel. Go easy and see what tomorrow shows.`
+    : `${Why}Likely unwell. Your recovery grade is held at C at best — rest, keep fluids up and skip the hard sessions until it clears.`;
   openModal(`
     <div class="modal-title">Symptoms</div>
     <div class="ref-note" style="margin-top:-8px">${resultDateLabel(date) || date} · illness signs in your overnight data</div>
