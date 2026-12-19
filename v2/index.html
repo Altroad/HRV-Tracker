@@ -241,6 +241,21 @@
   .status-copy { flex:1; min-width:0; }
   .status-kicker { font-family:var(--font-mono); font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
   .status-text { font-size:15px; font-weight:600; line-height:1.35; letter-spacing:-0.01em; filter:var(--zone-text-filter); }
+  /* Symptoms: a traffic-light pill for illness, separate from recovery. */
+  .sym-pill { --sym:var(--green); display:inline-flex; align-items:center; gap:6px; margin-top:9px; padding:5px 11px 5px 9px; border-radius:999px; border:1px solid color-mix(in srgb, var(--sym) 45%, transparent); background:color-mix(in srgb, var(--sym) 10%, transparent); color:var(--text-2); font-family:var(--font-body); font-size:11.5px; font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s var(--ease-out); }
+  .sym-pill[hidden] { display:none; }
+  .sym-pill:active { transform:scale(.95); }
+  .sym-pill b { color:var(--sym); font-weight:800; filter:var(--zone-text-filter); }
+  .sym-dot { width:8px; height:8px; border-radius:50%; background:var(--sym); box-shadow:0 0 0 3px color-mix(in srgb, var(--sym) 22%, transparent); }
+  .sym-pill.watch { --sym:#f59e0b; } .sym-pill.sick { --sym:var(--red); }
+  .sym-pill.sick .sym-dot { animation:symPulse 1.6s ease-in-out infinite; }
+  @keyframes symPulse { 50% { box-shadow:0 0 0 6px color-mix(in srgb, var(--sym) 0%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .sym-pill.sick .sym-dot { animation:none; } }
+  .sym-big { display:flex; align-items:center; gap:10px; margin:2px 0 6px; font-family:var(--font-display); font-size:26px; letter-spacing:-0.02em; }
+  .sym-big .sym-dot { width:12px; height:12px; }
+  .sym-mk { display:grid; grid-template-columns:96px 1fr auto; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--border); font-size:12.5px; color:var(--text-2); }
+  .sym-mk b { color:var(--text); }
+  .sym-mk .st { font-family:var(--font-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; filter:var(--zone-text-filter); }
   .status-subs { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; position:relative; }
   .status-sub { font-size:10px; color:var(--text-2); font-family:var(--font-mono); line-height:1.4; background:var(--surface2); border-radius:var(--radius-sm); padding:6px 10px; }
   .status-sub span { filter:var(--zone-text-filter); }
@@ -560,6 +575,7 @@
       <div class="status-kicker" id="statusKicker">Recovery</div>
       <div class="status-dot" id="statusDot"></div>
       <div class="status-text" id="statusText">Add your first reading to get started</div>
+      <button class="sym-pill" id="symPill" type="button" onclick="event.stopPropagation(); showSymptomsModal()" hidden><span class="sym-dot"></span><span class="sym-lbl">Symptoms</span><b id="symWord"></b></button>
     </div>
   </div>
   <div class="status-subs">
@@ -685,7 +701,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.10.1';
+const APP_VERSION = '2.11.0';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -2593,7 +2609,8 @@ function setStatus(hrv) {
     const g = computeGrade(latestReadingDate());
     message = g ? gradeMessage(g) : `HRV ${hrvZone} against your baseline.`;
     if (g) msgColor = g.color;
-    if (tempHigh && !/temperature/.test(message)) message += ' Wrist temperature raised — watch for early illness.';
+    if (g?.symptoms === 'sick' && g.rule?.kind !== 'symptoms') message += ' Symptoms red — likely unwell; rest.';
+    else if (tempHigh && !/temperature/.test(message)) message += ' Wrist temperature raised — watch for early illness.';
     if (rrRaised && !/breathing/.test(message))   message += ` Breathing rate up (${fmtRrDev(rrDev)}) — watch tomorrow's numbers.`;
     else if (rrZone === 'Low')                    message += ` Breathing rate lower than usual (${fmtRrDev(rrDev)}) — often deeper, calmer sleep.`;
   }
@@ -4752,7 +4769,10 @@ function showStatesModal() {
       : cuSteps ? `two mornings after a big day, at best <b>${cuSteps[0]}</b> · after back-to-back <b>${cuSteps[1]}</b> · after three <b>${cuSteps[2]}</b> (${CATCHUP_NAMES[cu]}${cu !== t.catchUp ? `, ${CATCHUP_NAMES[t.catchUp]} moved by ${fs.name}` : ''}).`
       : `none right now — ${fs.name} eases your ${CATCHUP_NAMES[t.catchUp]} setting off. The big-day cap still applies.`)
     + row('Primed', `after two easy days, with RHR at or near baseline, sleep fine and temperature and breathing normal: at least <b>A−</b>, however low the HRV — it dips with rest, so here it reads as freshness.`)
-    + row('Illness', `Sick tag or three warning signals → <b>C−</b>. Temperature and breathing both up → at best <b>C</b>.`);
+    + row('Illness', `Sick tag or three warning signals → <b>C−</b>. Temperature and breathing both up, or <b>Symptoms</b> red → at best <b>C</b>.`);
+  const symptoms = row('<span class="ref-c" style="color:var(--green)">Clear</span>', 'none of the illness signs raised.')
+    + row('<span class="ref-c" style="color:#f59e0b">Watch</span>', 'one raised — temperature over +0.5°, breathing +1 or more, or RHR +5 or more without a big day behind it — or temperature and breathing both edging up.')
+    + row('<span class="ref-c" style="color:var(--red)">Sick</span>', 'a Sick tag, two signs raised together, or one sign three mornings running. The grade is held at C at best.');
   const sig = (label, col) => `<span class="ref-sig ref-c" style="color:${col};border-color:${col}66">${label}</span>`;
   const signals = sig('HRV Low', COLORS.red) + sig('RHR High (+8)', COLORS.red) + sig('Temp > +0.5°', COLORS.red) + sig('RR +1 or more', COLORS.red);
   const alarm = (title, col, body) => `<div class="ref-box" style="border-color:${col}55;background:color-mix(in srgb, ${col} 7%, transparent)"><div class="ref-box-h ref-c" style="color:${col}">${title}</div>${body}</div>`;
@@ -4773,6 +4793,7 @@ function showStatesModal() {
       ${sec('The grades', grades, gc.personal ? `Your own scale, from ${gc.n} mornings.` : `Standard scale until ${CALIBRATE_MIN} mornings.`)}
       ${sec('What moves the score', score, 'It starts at 70; each of these adds or takes away.')}
       ${sec('Rules', rules, 'Then these can hold the grade back, or lift it.')}
+      ${sec('Symptoms', symptoms, 'The traffic light under the status line: illness signs, kept apart from recovery. HRV isn\'t used on its own.')}
       ${sec('Warning signals &amp; alarms', alarms)}
       ${sec('Zones', zones)}
     </div>
@@ -4855,6 +4876,9 @@ function showInfoModal() {
       <strong>The letter</strong> comes from your own scale: the cut-offs are set from your scores so Prime is about your best 20% of mornings, Ready 45%, Steady 25%, Recover 10% (a standard scale until 60 mornings). The breakdown shows where today's score sits on it.<br><br>
       <strong>Rules</strong> then adjust it. A big day — your usual big day (8% above your median training day), moved by your Fitness setting, or a 200TSS+ or Race tag — caps the next morning at B− (C+ after a much bigger one); two days later, when it tends to catch up, it's capped at C+ (C after back-to-back big days, C− after three, on Medium catch-up). <strong>Primed</strong>: after two easy days, with RHR at or near baseline, sleep fine and temperature and breathing normal, it's at least A− however low the HRV — HRV dips with rest, so on such a morning it reads as freshness, not fatigue. Sick or a triple alarm means Recover.<br><br>
       <strong>Tap the ring to tune it</strong>: <em>Fitness</em> (your form, Light · Base · Good · Sweet spot · High · Over, which moves the big-day line and the catch-up), <em>Catch-up</em>, <em>Sleep need</em> and the <em>HRV</em> and <em>RHR</em> weights. Changes apply as you slide, with a 14-day strip and a breakdown of why today got its grade. <em>★ Save favourite</em> keeps your settings to come back to. Settings sync like your data.<br><br>
+
+      <strong style="color:var(--accent);letter-spacing:1px;">SYMPTOMS</strong><br>
+      A traffic light under the status line for illness, kept apart from recovery. It watches the signs training barely moves — wrist temperature, breathing rate, and RHR when no big day explains it (HRV isn't used on its own: it dips with rest and with load). <strong style="color:var(--green)">Clear</strong>: nothing raised. <strong style="color:#f59e0b">Watch</strong>: one sign raised (temperature over +0.5°, breathing +1 or more, RHR +5 or more), or temperature and breathing both edging up — possibly the start of something, or just heat, alcohol, a late meal or travel. <strong style="color:var(--red)">Sick</strong>: a Sick tag, two signs together, or one sign three mornings running; the recovery grade is then held at C at best. Tap it for today's values.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">BASELINE 2.0</strong><br>
       This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's recovery grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
@@ -5299,6 +5323,73 @@ function expectedHRV(date) {
   return meanH + m.b * (load - meanK);
 }
 
+// ---------- v2: Symptoms ----------
+// A traffic light for illness, kept separate from recovery. It uses the markers that
+// training barely moves: wrist temperature, breathing rate, and RHR only when no big
+// day explains it. HRV isn't used on its own — it dips with rest and with load alike.
+//   Clear: nothing raised.  Watch: one marker raised, or two marginal signs together.
+//   Sick: a Sick tag, two or more markers raised together, or the same one three
+//   mornings running.
+const SYM_LEVELS = { clear: { word: 'Clear', color: 'var(--green)' }, watch: { word: 'Watch', color: '#f59e0b' }, sick: { word: 'Sick', color: 'var(--red)' } };
+function symMarkers(date) {
+  const eb = getEffectiveBaseline();
+  const tD = tempData[date] !== undefined && eb !== null ? tempData[date] - eb : null;
+  const rD = rrDevFor(date);
+  const h = rhrData[date] !== undefined ? rhrData[date] - rhrBaseline : null;
+  const bigBefore = activityLoad(isoAdd(date, -1)).big;
+  return { tD, rD, h, bigBefore,
+    T: tD !== null && tD > 0.5, R: rD !== null && rD >= 1, H: h !== null && h >= 5 && !bigBefore,
+    marginal: tD !== null && rD !== null && tD > 0.3 && rD > 0.5 };
+}
+function symptomsFor(date) {
+  if (!date) return null;
+  const m = symMarkers(date);
+  if (m.tD === null && m.rD === null && m.h === null) return null;
+  const sickTag = !!tagsForDate(date)?.extras?.includes('Sick');
+  const names = { T: `temperature ${fmtTempDev(m.tD ?? 0)}`, R: `breathing ${m.rD !== null ? fmtRrDev(m.rD) : ''}`, H: `RHR +${m.h} bpm` };
+  const raised = ['T', 'R', 'H'].filter(k => m[k]);
+  const prev = [1, 2].map(i => symMarkers(isoAdd(date, -i)));
+  const running = raised.filter(k => prev.every(p => p[k]));
+  let level = 'clear', why = [];
+  if (sickTag) { level = 'sick'; why.push('tagged Sick'); }
+  if (raised.length >= 2) { level = 'sick'; why.push(raised.map(k => names[k]).join(' and ')); }
+  else if (running.length) { level = 'sick'; why.push(`${names[running[0]]}, three mornings running`); }
+  else if (raised.length === 1) { if (level !== 'sick') level = 'watch'; why.push(names[raised[0]]); }
+  else if (m.marginal) { if (level !== 'sick') level = 'watch'; why.push(`temperature ${fmtTempDev(m.tD)} and breathing ${fmtRrDev(m.rD)} both edging up`); }
+  return { level, ...SYM_LEVELS[level], why, m, sickTag };
+}
+function updateSymptomsPill() {
+  const pill = $('symPill'); if (!pill) return;
+  const sy = symptomsFor(latestReadingDate());
+  pill.hidden = !sy;
+  if (!sy) return;
+  pill.classList.remove('clear', 'watch', 'sick'); pill.classList.add(sy.level);
+  $('symWord').textContent = sy.word;
+  pill.setAttribute('aria-label', `Symptoms: ${sy.word}${sy.why.length ? ' — ' + sy.why.join('; ') : ''}. Tap for details.`);
+}
+function showSymptomsModal() {
+  const date = latestReadingDate(), sy = symptomsFor(date);
+  if (!sy) return;
+  const m = sy.m;
+  const mk = (name, val, raised, note) => `<div class="sym-mk"><span>${name}</span><span>${val}${note ? ` <span class="ref-note">· ${note}</span>` : ''}</span><span class="st" style="color:${raised ? SYM_LEVELS.watch.color : 'var(--green)'}">${raised ? 'Raised' : 'Normal'}</span></div>`;
+  const rows = mk('Temperature', m.tD !== null ? `<b>${fmtTempDev(m.tD)}</b> vs baseline` : 'not recorded', m.T, 'raised above +0.5°')
+    + mk('Breathing', m.rD !== null ? `<b>${fmtRrDev(m.rD)}</b>/min vs baseline` : 'baseline still building', m.R, 'raised at +1 or more')
+    + mk('RHR', m.h !== null ? `<b>${m.h >= 0 ? '+' : ''}${m.h} bpm</b> vs baseline` : 'not recorded', m.H, m.h !== null && m.h >= 5 && m.bigBefore ? 'up, but after a big day — load, not illness' : 'raised at +5 or more')
+    + `<div class="sym-mk"><span>Sick tag</span><span>${sy.sickTag ? '<b>tagged</b>' : 'not tagged'}</span><span class="st" style="color:${sy.sickTag ? 'var(--red)' : 'var(--green)'}">${sy.sickTag ? 'Sick' : '—'}</span></div>`;
+  const meaning = { clear: 'No sign of illness in your overnight data.',
+    watch: `One sign is up: ${sy.why.join('; ')}. Possibly the start of something — or just a hot room, alcohol, a late meal or travel. Go easy and see what tomorrow shows.`,
+    sick: `${sy.why.join('; ')[0].toUpperCase() + sy.why.join('; ').slice(1)}. Likely unwell. Your recovery grade is held at C at best — rest, keep fluids up and skip the hard sessions until it clears.` }[sy.level];
+  openModal(`
+    <div class="modal-title">Symptoms</div>
+    <div class="ref-note" style="margin-top:-8px">${resultDateLabel(date) || date} · illness signs in your overnight data</div>
+    <div class="sym-big" style="color:${sy.color}"><span class="sym-dot" style="background:${sy.color}"></span><span class="ref-c">${sy.word}</span></div>
+    <div style="font-size:13.5px;color:var(--text-2);line-height:1.5;margin-bottom:10px">${meaning}</div>
+    ${rows}
+    <div class="ref-note" style="margin-top:10px"><b style="color:var(--green)">Clear</b> nothing raised · <b style="color:#f59e0b">Watch</b> one sign raised, or temperature and breathing both edging up · <b style="color:var(--red)">Sick</b> a Sick tag, two signs together, or one sign three mornings running. HRV isn't used on its own — it dips with rest and with load too.</div>
+    <button class="modal-btn cancel" style="margin-top:12px" onclick="this.closest('.modal-overlay').remove()">Close</button>
+  `);
+}
+
 function computeGrade(date, t = tuneSettings, scoreOnly = false) {
   const r = readings.find(x => x.date === date);
   if (!r) return null;
@@ -5427,7 +5518,10 @@ function computeGrade(date, t = tuneSettings, scoreOnly = false) {
   const signals = [r.hrv < ZONE_OK, rhr !== undefined && rhr > rhrBaseline + 7, tDev !== null && tDev > 0.5, rrDev !== null && rrDev >= RR_ANOMALY].filter(Boolean).length;
   if (sick || signals >= 3) { if (grade !== 'C−') caps.push(sick ? 'Recover: Sick tagged' : `Recover: ${signals}-system alarm`); grade = 'C−'; rule = { kind: sick ? 'sick' : 'alarm', signals }; }
   else if (tDev !== null && tDev > 0.5 && rrDev !== null && rrDev >= RR_ANOMALY) { if (worseGrade(grade, 'C') !== grade) { caps.push('Capped at C: early illness signal (temp + breathing up)'); rule = { kind: 'illness', cap: 'C' }; } grade = worseGrade(grade, 'C'); }
-  return { date, grade, raw, score: Math.round(score), parts, caps, rule, ...gradeBand(grade) };
+  // Symptoms red: likely unwell, so the grade is at best C (Steady).
+  const sy = symptomsFor(date);
+  if (sy?.level === 'sick' && worseGrade(grade, 'C') !== grade) { caps.push(`Capped at C: Symptoms red (${sy.why.join('; ')})`); grade = 'C'; rule = { kind: 'symptoms', why: sy.why.join('; ') }; }
+  return { date, grade, raw, score: Math.round(score), parts, caps, rule, symptoms: sy?.level || null, ...gradeBand(grade) };
 }
 // The status card's line: what today's grade means and why, in one sentence or two —
 // the rule that set it if one did, otherwise the score's biggest drivers.
@@ -5449,6 +5543,7 @@ function gradeMessage(g) {
   if (ru?.kind === 'catchup') return `${g.word} — held at ${ru.cap}: two days after ${ru.n > 1 ? ru.n + ' big days in a row' : 'a big day'}, when the load tends to catch up. ${act}`;
   if (ru?.kind === 'sick') return 'Recover — tagged Sick. Rest until it clears.';
   if (ru?.kind === 'alarm') return `Recover — ${ru.signals} warning signals at once. Rest and watch for symptoms.`;
+  if (ru?.kind === 'symptoms') return `Steady at most — Symptoms red: ${ru.why}. Take it easy until it clears.`;
   if (ru?.kind === 'illness') return 'Steady at most — temperature and breathing both up, an early illness signal. Go easy.';
   // Reasons that point the same way as the grade: what helped a Prime morning, what
   // held back a Steady or Recover one; a Ready morning takes the biggest either way.
@@ -5691,6 +5786,7 @@ function updateHeroRing(hrv, color, rhrZone, rhrColor, hrvZone) {
   if (g && val.textContent !== g.grade) { val.textContent = g.grade; val.classList.remove('grade-pop'); void val.offsetWidth; val.classList.add('grade-pop'); }
   if (!g) val.textContent = '—';
   $('heroRingLbl').textContent = g ? g.word : 'Recovery';
+  updateSymptomsPill();
   $('heroRingLbl').style.color = g ? ringColor : '';
   $('statusKicker').textContent = `Recovery · HRV ${hrvZone}${rhrZone ? ` · RHR ${rhrZone}` : ''}`;
   document.querySelector('.status-bar')?.style.setProperty('--hero-glow', `color-mix(in srgb, ${ringColor} 22%, transparent)`);
