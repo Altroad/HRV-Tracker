@@ -15,12 +15,12 @@ A redesigned interface runs alongside the classic app at **https://altroad.githu
 - **Light and dark themes**: the theme button cycles Auto (follows the phone), Light and Dark.
 - **Pinned title bar**: the BASELINE wordmark and the theme, sync, about and menu buttons stay at the top, turning to frosted glass as the page scrolls under them; the greeting line scrolls away.
 - **Tab bar** at the bottom: **Today**, **Data Analysis** and **Update** (replacing the Data Analysis button and the version link). Tapping the tab you're on scrolls back to the top; it steps aside for sheets, the tag picker and the keyboard.
-- **Readiness ring** on the status card: today's grade (outer, tap to tune) and RHR zone (inner).
+- **Recovery ring** on the status card: today's grade (outer, tap to tune) and RHR zone (inner).
 - Rounded cards, segmented controls, bottom-sheet menus and gentle animations (switched off when the phone's *Reduce Motion* is on).
 - It can be added to the home screen separately, as **Baseline 2**.
 - The capture window setting lives in the Tools menu (≡ → Capture Window, under Overnight Capture) rather than on the main page.
 
-### Readiness grade (v2)
+### Recovery grade (v2)
 
 The status card's ring shows the day's grade: **A+ / A / A−** Prime, **B+ / B / B−** Ready, **C+ / C** Steady, **C−** Recover. It starts from HRV against what's usual for you after your recent load (the last 3 days' kcal weighted 60 / 30 / 10% towards yesterday, as HRV keeps drifting through a run of easy or hard days; compared with your last 30 days), RHR zone, sleep against your need (an unrecorded night counts as your average recorded night; naps, 30 min each, pay down the 3-night sleep debt) and penalties for raised RR or temperature, then applies load caps (morning after a big day ≤ B−; two days after ≤ C+, C after back-to-back, C− after three) and illness rules. The letter cut-offs are **calibrated per person** from their own scores (Prime ≈ their best 20% of mornings, Ready ≈ 45%, Steady ≈ 25%, Recover ≈ 10%; a standard scale until 60 mornings), so the grade means the same for everyone however their numbers run. **Primed:** after two easy days, with RHR at or near baseline, sleep fine (within 30 min of your need, little debt), temperature and breathing normal and no Sick tag, the grade is at least **A−** however low the HRV, because HRV dips with rest and on such a morning that reads as freshness, not fatigue. **Tap the ring to tune it** — Fitness, Catch-up, Sleep need and HRV ↔ RHR — with a live 14-day strip, agreement with your feel ratings and a breakdown of why. **★ Save favourite** stores your current settings, and **Restore favourite** brings them back (for example after an accidental *Reset to defaults*, which keeps the favourite). The favourite syncs with the rest of your data.
 
@@ -117,7 +117,7 @@ A **low RR** isn't a warning. A lower sleeping rate usually means deeper, calmer
 
 ## Status & alarms
 
-In v2 the status line explains the readiness grade in one voice with the ring: the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — e.g. *"Ready — held at B− after yesterday's 3,067 kcal. Train as planned."* It adds a note for a raised temperature or breathing rate, or a low RR. (The classic app shows one of 16 **HRV zone × RHR zone** messages instead.) Four **warning signals** override it:
+In v2 the status line explains the recovery grade in one voice with the ring: the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — e.g. *"Ready — held at B− after yesterday's 3,067 kcal. Train as planned."* It adds a note for a raised temperature or breathing rate, or a low RR. (The classic app shows one of 16 **HRV zone × RHR zone** messages instead.) Four **warning signals** override it:
 
 > HRV Low · RHR High · Temp > +0.5° · RR +1 or more
 
@@ -127,7 +127,7 @@ In v2 the status line explains the readiness grade in one voice with the ring: t
 | Any 3 of the 4 | **Triple-system alarm** (red), naming the three |
 | All 4 | **Quadruple-system alarm** (red) |
 
-Tap the status card for the **Readiness Reference**: the grades on your own scale, what moves the score, the rules with your current numbers (big-day line, catch-up), the alarms and a compact zone table. (In the classic app it lists every HRV × RHR combination.)
+Tap the status card for the **Recovery Reference**: the grades on your own scale, what moves the score, the rules with your current numbers (big-day line, catch-up), the alarms and a compact zone table. (In the classic app it lists every HRV × RHR combination.)
 
 ---
 

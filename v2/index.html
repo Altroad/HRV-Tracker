@@ -546,15 +546,15 @@
 
 <div class="status-bar reveal" onclick="showStatesModal()" style="--i:3">
   <div class="status-top">
-    <!-- Recovery rings: outer = 3-day HRV against baseline, inner = RHR zone -->
-    <div class="hero-ring" id="heroRing" role="button" aria-label="Readiness grade — tap to tune" onclick="event.stopPropagation(); showTuneModal()">
+    <!-- Recovery ring: outer = today's recovery grade, inner = RHR zone -->
+    <div class="hero-ring" id="heroRing" role="button" aria-label="Recovery grade — tap to tune" onclick="event.stopPropagation(); showTuneModal()">
       <svg viewBox="0 0 100 100">
         <circle class="ring-track" cx="50" cy="50" r="44" stroke-width="9"/>
         <circle class="ring-fill" id="heroRingHRV" cx="50" cy="50" r="44" stroke-width="9" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
         <circle class="ring-track" cx="50" cy="50" r="32" stroke-width="6"/>
         <circle class="ring-fill" id="heroRingRHR" cx="50" cy="50" r="32" stroke-width="6" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
       </svg>
-      <div class="hero-ring-center"><div class="hero-ring-val" id="heroRingVal">—</div><div class="hero-ring-lbl" id="heroRingLbl">Readiness</div></div>
+      <div class="hero-ring-center"><div class="hero-ring-val" id="heroRingVal">—</div><div class="hero-ring-lbl" id="heroRingLbl">Recovery</div></div>
     </div>
     <div class="status-copy">
       <div class="status-kicker" id="statusKicker">Recovery</div>
@@ -685,7 +685,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.10.1';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -4722,7 +4722,7 @@ function showTempBaselineModal() {
 
 // ---------- Info modal ----------
 function showStatesModal() {
-  // Readiness Reference: what the grade on the status card means and how it's made,
+  // Recovery Reference: what the grade on the status card means and how it's made,
   // with your own numbers filled in (scale, big-day line, catch-up), then the alarms
   // and a compact zone table.
   const t = tuneSettings, today = latestReadingDate();
@@ -4767,7 +4767,7 @@ function showStatesModal() {
     + z('Temp', [['Low', '#3b82f6', '< −0.5°'], ['Normal', COLORS.green, '±0.5°'], ['High', COLORS.red, '> +0.5°']]);
   const sec = (title, body, sub) => `<div class="ref-sec"><div class="ref-h">${title}</div>${sub ? `<div class="ref-note" style="margin:-2px 0 6px">${sub}</div>` : ''}${body}</div>`;
   openModal(`
-    <div class="modal-title">Readiness Reference</div>
+    <div class="modal-title">Recovery Reference</div>
     <div class="ref-note" style="margin-top:-8px">How the grade on your status card works. Tap the ring for today's breakdown and to tune it.</div>
     <div class="ref-scroll">
       ${sec('The grades', grades, gc.personal ? `Your own scale, from ${gc.n} mornings.` : `Standard scale until ${CALIBRATE_MIN} mornings.`)}
@@ -4806,7 +4806,7 @@ function showInfoModal() {
       The deep anchor always follows your actual deep sleep; only the top-up and RHR windows move. The Today panel shows what was applied, e.g. <em>AUTO · deep 22:16 · window default</em>.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">BASELINE, ZONES &amp; STATUS</strong><br>
-      Your HRV baseline is the average of the last 12 months of readings (all data until you have 12 months). Zones scale from it: <strong>High</strong> ≥ 110% · <strong>Good</strong> 95–110% · <strong>OK</strong> 80–95% · <strong>Low</strong> below 80%. The status line under the readiness ring explains today's grade in a sentence — the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — and adds a note when wrist temperature or breathing rate is raised. Tap the status card for the <em>Readiness Reference</em>: the grades on your own scale, what moves the score, the rules with your current numbers, the alarms and the zones. Four warning signals — HRV Low, RHR High, temperature more than +0.5° and breathing rate +1 or more — escalate it: temperature and breathing both up while HRV holds is an <em>early illness signal</em> (amber); any three is a <em>triple-system alarm</em> and all four a <em>quadruple-system alarm</em> (red). Tap the status bar for every combination.<br><br>
+      Your HRV baseline is the average of the last 12 months of readings (all data until you have 12 months). Zones scale from it: <strong>High</strong> ≥ 110% · <strong>Good</strong> 95–110% · <strong>OK</strong> 80–95% · <strong>Low</strong> below 80%. The status line under the recovery ring explains today's grade in a sentence — the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — and adds a note when wrist temperature or breathing rate is raised. Tap the status card for the <em>Recovery Reference</em>: the grades on your own scale, what moves the score, the rules with your current numbers, the alarms and the zones. Four warning signals — HRV Low, RHR High, temperature more than +0.5° and breathing rate +1 or more — escalate it: temperature and breathing both up while HRV holds is an <em>early illness signal</em> (amber); any three is a <em>triple-system alarm</em> and all four a <em>quadruple-system alarm</em> (red). Tap the status bar for every combination.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">RESTING HEART RATE (RHR)</strong><br>
       A fitness indicator and early warning signal — a raised night can point to a late hard session, fatigue, dehydration or oncoming illness, often before symptoms. RHR is the lowest stretch of heart rate lasting at least 9 minutes (gaps up to 7 minutes bridged) between midnight and 3:30am, shifted by the capture window.<br>
@@ -4834,7 +4834,7 @@ function showInfoModal() {
       Tap a tag pill (or <em>TAG</em>) on the Today panel or an Analysis entry to open the picker at the bottom of the screen. Lit options are active; tap to switch on or off, and the picker stays open until you tap outside it.<br>
       <strong>Training load</strong> — Rest, Active Recovery, &lt;100 · 100–150 · 150–200 · 200–250 · 250+ TSS, Race. One at a time.<br>
       <strong>Sick · Sauna · Cold</strong> — independent toggles that can sit alongside a training tag.<br>
-      <strong>Nap</strong> — tap once per nap on the day you take it: it counts up 1 → 4 and a fifth tap resets to 0. Each nap counts as 30 minutes of sleep (see the readiness grade).<br>
+      <strong>Nap</strong> — tap once per nap on the day you take it: it counts up 1 → 4 and a fifth tap resets to 0. Each nap counts as 30 minutes of sleep (see the recovery grade).<br>
       <strong>Ectopy</strong> — one grade at a time (below).<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">ECTOPY (PACs)</strong><br>
@@ -4849,7 +4849,7 @@ function showInfoModal() {
       <strong style="color:var(--accent);letter-spacing:1px;">ANALYSIS TOOL</strong><br>
       Tap <em>Data Analysis</em> in the bar at the bottom for every entry with HRV, RHR, RR, temp and kcal, period averages, note search and tag filters. Tap a note to edit it; swipe an entry left and tap <em>DELETE</em> to remove the whole day (reading, metrics, kcal, tags, feel and sleep).<br><br>
 
-      <strong style="color:var(--accent);letter-spacing:1px;">READINESS GRADE</strong><br>
+      <strong style="color:var(--accent);letter-spacing:1px;">RECOVERY GRADE</strong><br>
       The ring on the status card shows the day's grade: <strong>A+ · A · A−</strong> Prime (go hard), <strong>B+ · B · B−</strong> Ready (train as planned), <strong>C+ · C</strong> Steady (keep it aerobic), <strong>C−</strong> Recover (easy or rest).<br><br>
       <strong>The score</strong> starts from HRV judged against what's usual for you after your last 3 days' load (weighted towards yesterday, compared with your last 30 days), then your RHR zone, sleep — last night against your need (an unrecorded night counts as your average), your 3-night sleep debt (naps pay it down, 30 minutes each) and how restful it was — and penalties for raised breathing rate or temperature, or a fast ramp in load.<br><br>
       <strong>The letter</strong> comes from your own scale: the cut-offs are set from your scores so Prime is about your best 20% of mornings, Ready 45%, Steady 25%, Recover 10% (a standard scale until 60 mornings). The breakdown shows where today's score sits on it.<br><br>
@@ -4857,7 +4857,7 @@ function showInfoModal() {
       <strong>Tap the ring to tune it</strong>: <em>Fitness</em> (your form, Light · Base · Good · Sweet spot · High · Over, which moves the big-day line and the catch-up), <em>Catch-up</em>, <em>Sleep need</em> and the <em>HRV</em> and <em>RHR</em> weights. Changes apply as you slide, with a 14-day strip and a breakdown of why today got its grade. <em>★ Save favourite</em> keeps your settings to come back to. Settings sync like your data.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">BASELINE 2.0</strong><br>
-      This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's readiness grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
+      This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's recovery grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYNC, BACKUP &amp; UPDATES</strong><br>
       Each user's data syncs to their own file on GitHub, set up from the <em>cloud</em> button at the top: a cloud with a tick means sync is connected, a crossed-out cloud means it isn't. It also shows each save: it pulses while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.
@@ -5101,7 +5101,7 @@ function syncResultTempWithData() {
   $('calcTempDisplay').style.display = '';
 }
 
-// ---------- v2: readiness grade ----------
+// ---------- v2: recovery grade ----------
 // A daily grade, A+ … C−, from the morning's signals and the recent training load.
 // Score (0–100, internal only) starts at 70 and moves with:
 //   HRV against what's normal for yesterday's load (a line fitted to your history),
@@ -5482,7 +5482,7 @@ function feelAgreement(t = tuneSettings) {
 const latestReadingDate = () => readings.reduce((m, r) => (r.date > m ? r.date : m), '');
 
 // ---------- v2: Tune sheet ----------
-// Opened by tapping the readiness ring. Sliders apply as you move them: the grade
+// Opened by tapping the recovery ring. Sliders apply as you move them: the grade
 // at the top, the 14-day strip and the agreement with your feel ratings all update live.
 function showTuneModal() {
   const today = latestReadingDate();
@@ -5670,13 +5670,13 @@ function cycleTheme() {
 if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (themePref() === 'auto') applyTheme('auto'); });
 
 // ---------- v2: recovery rings & header ----------
-// Outer ring: today's readiness grade. Inner ring: RHR zone.
+// Outer ring: today's recovery grade. Inner ring: RHR zone.
 const RING_HRV_C = 2 * Math.PI * 44, RING_RHR_C = 2 * Math.PI * 32;
 let _heroShown = null;
 function updateHeroRing(hrv, color, rhrZone, rhrColor, hrvZone) {
   const fill = $('heroRingHRV'), inner = $('heroRingRHR'), val = $('heroRingVal');
   if (!fill || !val) return;
-  // Outer ring: today's readiness grade (score fills the ring, in the grade's colour).
+  // Outer ring: today's recovery grade (score fills the ring, in the grade's colour).
   const today = latestReadingDate();
   const g = today ? computeGrade(today) : null;
   const ringColor = g ? g.color : color;
@@ -5690,9 +5690,9 @@ function updateHeroRing(hrv, color, rhrZone, rhrColor, hrvZone) {
   val.style.color = ringColor;
   if (g && val.textContent !== g.grade) { val.textContent = g.grade; val.classList.remove('grade-pop'); void val.offsetWidth; val.classList.add('grade-pop'); }
   if (!g) val.textContent = '—';
-  $('heroRingLbl').textContent = g ? g.word : 'Readiness';
+  $('heroRingLbl').textContent = g ? g.word : 'Recovery';
   $('heroRingLbl').style.color = g ? ringColor : '';
-  $('statusKicker').textContent = `Readiness · HRV ${hrvZone}${rhrZone ? ` · RHR ${rhrZone}` : ''}`;
+  $('statusKicker').textContent = `Recovery · HRV ${hrvZone}${rhrZone ? ` · RHR ${rhrZone}` : ''}`;
   document.querySelector('.status-bar')?.style.setProperty('--hero-glow', `color-mix(in srgb, ${ringColor} 22%, transparent)`);
 }
 // Animate a whole number from its previous value (or 0) to the new one.
