@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Baseline 2">
+<meta name="apple-mobile-web-app-title" content="Baseline">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -690,7 +690,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.13.1';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -705,7 +705,7 @@ const GH_REPO  = 'HRV-Tracker';
 const GH_PAT_KEY  = 'hrv_github_pat';
 const GH_USER_KEY = 'hrv_github_user';
 const QUICK_ADD_KEY = 'hrv_quickadd_v1';
-// The readings list keeps its original keys, which the classic app uses too. Everything
+// The readings list keeps its original keys, from the first version. Everything
 // else is stored per signed-in user, as hrv_<name>_<user>_v1.
 const userKey    = name => { const u = localStorage.getItem(GH_USER_KEY); return `hrv_${name}${u ? `_${u}` : ''}_v1`; };
 const readStore  = (name, fallback = null) => { try { return JSON.parse(localStorage.getItem(userKey(name))) ?? fallback; } catch { return fallback; } };
@@ -909,7 +909,7 @@ function loadRecords() {
   for (const r of Object.values(RECORDS)) r.set(readStore(r.store, {}));
   const rb = readStore('rr_baseline');
   rrBaseline = rb?.value ?? null; rrBaselineSetDate = rb?.date ?? null;
-  // Plain text rather than JSON: the classic app reads these two as well.
+  // Plain text rather than JSON, from the first version.
   tempBaseline = parseFloat(localStorage.getItem(userKey('temp_baseline'))) || null;
   tempBaselineSetDate = localStorage.getItem(userKey('temp_baseline_date')) || null;
   removedReadings = new Set(readStore('removed', []));
@@ -3616,8 +3616,8 @@ function showInfoModal() {
       <strong style="color:var(--accent);letter-spacing:1px;">SYMPTOMS</strong><br>
       A traffic light under the status line for illness, kept apart from recovery. It watches the signs training barely moves — wrist temperature, breathing rate, and RHR when no big day explains it (HRV isn't used on its own: it dips with rest and with load). <strong style="color:var(--green)">Clear</strong>: nothing raised. <strong style="color:#f59e0b">Watch</strong>: one sign raised (temperature over +0.5°, breathing +1 or more, RHR +5 or more), or temperature and breathing both edging up — possibly the start of something, or just heat, alcohol, a late meal or travel. <strong style="color:var(--red)">Sick</strong>: a Sick tag, two signs together, or one sign three mornings running; the recovery grade is then held at C at best. Tap it for today's values.<br><br>
 
-      <strong style="color:var(--accent);letter-spacing:1px;">BASELINE 2.0</strong><br>
-      This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's recovery grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
+      <strong style="color:var(--accent);letter-spacing:1px;">THEME &amp; RINGS</strong><br>
+      The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's recovery grade (tap it to tune); the inner ring is your RHR zone.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYNC, BACKUP &amp; UPDATES</strong><br>
       Each user's data syncs to their own file on GitHub, set up from the <em>cloud</em> button at the top: a cloud with a tick means sync is connected, a crossed-out cloud means it isn't. It also shows each save: it pulses while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. Changes made offline are kept on this device, even if you close the app, and go up next time it connects. Edits and deletions made on one device reach your others; if the same entry was changed on two devices before they synced, the last one to sync wins. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.

@@ -8,19 +8,20 @@ It runs entirely in the browser as an installable PWA, with no server and no acc
 
 ---
 
-## Version 2.0 (preview)
+The app itself is in `v2/`; the address above opens it. The first version is kept in `archive/classic/` and no longer runs.
 
-A redesigned interface runs alongside the classic app at **https://altroad.github.io/HRV-Tracker/v2/** (files in `v2/`). It has every feature of the classic version and reads and writes the same data, so both can be used interchangeably.
+---
+
+## The interface
 
 - **Light and dark themes**: the theme button cycles Auto (follows the phone), Light and Dark.
 - **Pinned title bar**: the BASELINE wordmark and the theme, sync, about and menu buttons stay at the top, turning to frosted glass as the page scrolls under them; the greeting line scrolls away.
-- **Tab bar** at the bottom: **Today**, **Data Analysis** and **Update** (replacing the Data Analysis button and the version link). Tapping the tab you're on scrolls back to the top; it steps aside for sheets, the tag picker and the keyboard.
+- **Tab bar** at the bottom: **Today**, **Data Analysis** and **Update**. Tapping the tab you're on scrolls back to the top; it steps aside for sheets, the tag picker and the keyboard.
 - **Recovery ring** on the status card: today's grade (outer, tap to tune) and RHR zone (inner).
 - Rounded cards, segmented controls, bottom-sheet menus and gentle animations (switched off when the phone's *Reduce Motion* is on).
-- It can be added to the home screen separately, as **Baseline 2**.
-- The capture window setting lives in the Tools menu (≡ → Capture Window, under Overnight Capture) rather than on the main page.
+- The capture window setting lives in the Tools menu (≡ → Capture Window, under Overnight Capture).
 
-### Symptoms (v2)
+### Symptoms
 
 A traffic-light pill under the status line, for illness rather than recovery. It uses the signs training barely moves: wrist temperature, breathing rate, and RHR only when no big day the day before explains it (HRV isn't used on its own — it dips with rest and with load).
 
@@ -32,7 +33,7 @@ A traffic-light pill under the status line, for illness rather than recovery. It
 
 Tap it for today's values and what to do.
 
-### Recovery grade (v2)
+### Recovery grade
 
 The status card's ring shows the day's grade: **A+ / A / A−** Prime, **B+ / B / B−** Ready, **C+ / C** Steady, **C−** Recover. It starts from HRV against what's usual for you after your recent load (the last 3 days' kcal weighted 60 / 30 / 10% towards yesterday, as HRV keeps drifting through a run of easy or hard days; compared with your last 30 days), RHR zone, sleep against your need (an unrecorded night counts as your average recorded night; naps, 30 min each, pay down the 3-night sleep debt) and penalties for raised RR or temperature, then applies load caps (morning after a big day ≤ B−; two days after ≤ C+, C after back-to-back, C− after three) and illness rules. The letter cut-offs are **calibrated per person** from their own scores (Prime ≈ their best 20% of mornings, Ready ≈ 45%, Steady ≈ 25%, Recover ≈ 10%; a standard scale until 60 mornings), so the grade means the same for everyone however their numbers run. **Primed:** after two easy days (each no more than 70% of your 42-day load), with RHR at or near baseline, sleep fine (within 30 min of your need, little debt), temperature and breathing normal and no Sick tag, the grade is at least **A−** however low the HRV, because HRV dips with rest and on such a morning that reads as freshness, not fatigue. **Tap the ring to tune it** — Fitness, Catch-up, Sleep need and HRV ↔ RHR — with a live 14-day strip, agreement with your feel ratings and a breakdown of why. **★ Save favourite** stores your current settings, and **Restore favourite** brings them back (for example after an accidental *Reset to defaults*, which keeps the favourite). The favourite syncs with the rest of your data.
 
@@ -46,10 +47,9 @@ The status card's ring shows the day's grade: **A+ / A / A−** Prime, **B+ / B 
 | 2 | **Top card** | Latest / 3D avg / 7D avg / Trend, with the zones underneath. It auto-rotates HRV → RHR → RR → Kcal → Temp every 5 s; tap to flip manually (auto-rotation stops for the session). |
 | 3 | **Status** | A combined verdict from the latest night, with HRV · RHR · RR · Temp columns. Tap it for the reference sheet. |
 | 4 | **Today panel** | The night's HRV · RHR · RR · TEMP, the sleep-stage strip and stats, and the readings used. Below a divider is the previous day's activity: kcal (tap to edit), Quick Add **+** and tags. |
-| 5 | **Capture Window** | Auto or manual shift of the overnight windows (below). In v2 it's in the ≡ menu. |
-| 6 | **Chart** | 14D / 60D trend of HRV, RHR, RR, Temp and Kcal |
-| 7 | **Year at a Glance** | Heatmap: HRV, RHR, Kcal, Temp, Ect, Feel or Grade *(v2)* |
-| 8 | **Data Analysis** | Every entry, with averages, sorting, note search and tag filters |
+| 5 | **Chart** | 14D / 60D trend of HRV, RHR, RR, Temp and Kcal |
+| 6 | **Year at a Glance** | Heatmap: HRV, RHR, Kcal, Temp, Ect, Feel or Grade |
+| 7 | **Data Analysis** (bottom bar) | Every entry, with averages, sorting, note search and tag filters |
 
 ---
 
@@ -65,7 +65,7 @@ An iOS Shortcut uploads the morning's Health Auto Export JSON to the inbox, eith
 Each reading is dated from the data itself, not from when the app was opened.
 
 ### Manual
-Copy the export and paste it via **≡ → Overnight Capture** (the classic app also has an **IMPORT** button). If that date already has a reading, you're asked to **REPLACE** or **KEEP** it. In v2, replacing keeps the day's tags, feel and note, and keeping changes nothing.
+Copy the export and paste it via **≡ → Overnight Capture**. If that date already has a reading, you're asked to **REPLACE** or **KEEP** it. Replacing keeps the day's tags, feel and note, and keeping changes nothing.
 
 ### Exports used
 | Export | Required | Used for |
@@ -129,7 +129,7 @@ A **low RR** isn't a warning. A lower sleeping rate usually means deeper, calmer
 
 ## Status & alarms
 
-In v2 the status line explains the recovery grade in one voice with the ring: the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — e.g. *"Ready — held at B− after yesterday's 3,067 kcal. Train as planned."* It adds a note for a raised temperature or breathing rate, or a low RR. (The classic app shows one of 16 **HRV zone × RHR zone** messages instead.) Four **warning signals** override it:
+The status line explains the recovery grade in one voice with the ring: the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — e.g. *"Ready — held at B− after yesterday's 3,067 kcal. Train as planned."* It adds a note for a raised temperature or breathing rate, or a low RR. Four **warning signals** override it:
 
 > HRV Low · RHR High · Temp > +0.5° · RR +1 or more
 
@@ -139,7 +139,7 @@ In v2 the status line explains the recovery grade in one voice with the ring: th
 | Any 3 of the 4 | **Triple-system alarm** (red), naming the three |
 | All 4 | **Quadruple-system alarm** (red) |
 
-Tap the status card for the **Recovery Reference**: the grades on your own scale, what moves the score, the rules with your current numbers (big-day line, catch-up), the alarms and a compact zone table. (In the classic app it lists every HRV × RHR combination.)
+Tap the status card for the **Recovery Reference**: the grades on your own scale, what moves the score, the rules with your current numbers (big-day line, catch-up), the alarms and a compact zone table.
 
 ---
 
@@ -158,9 +158,9 @@ A morning rating at the top of the Today panel, so subjective feel can be compar
 ## Tags & ectopy
 
 Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to toggle. Days without an HRV reading (e.g. travel days logged with only RHR or kcal) can be tagged too; the tags move onto the HRV reading if one is logged for that day later.
-- **Training load** (one at a time): Rest, Active Recovery, <100TSS, 100-150TSS, 150-200TSS, 200-250TSS, 250TSS+, Race. *(v2; the classic app and days tagged before v2.4 use the wider 100-200 / 200-300 / 300+ brackets, which still show and filter.)*
+- **Training load** (one at a time): Rest, Active Recovery, <100TSS, 100-150TSS, 150-200TSS, 200-250TSS, 250TSS+, Race. *(Days tagged before v2.4 use the wider 100-200 / 200-300 / 300+ brackets, which still show and filter.)*
 - **Sick · Sauna · Cold**: independent toggles
-- **Nap** *(v2)*: tap once per nap on the day you take it — it counts up 1 → 4, and a fifth tap resets to 0. Each nap counts as 30 minutes and pays down the 3-night sleep debt in the grade (last night's own sleep score is unchanged). Shows as a **NAP ×2** pill in Analysis, with its own filter.
+- **Nap**: tap once per nap on the day you take it — it counts up 1 → 4, and a fifth tap resets to 0. Each nap counts as 30 minutes and pays down the 3-night sleep debt in the grade (last night's own sleep score is unchanged). Shows as a **NAP ×2** pill in Analysis, with its own filter.
 - **Ectopy (PACs)**, one grade, logged on the morning entry for the previous day's ride:
   - **ECT X:** untested — the ride stayed below ~120 bpm, so nothing could provoke it
   - **ECT 0:** none
@@ -176,19 +176,19 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 - **14D chart:** each night's HRV dot has an inner ring for **RR** (green normal, red elevated, grey while the baseline builds) and an outer ring for **temperature** zone. The bold line is the rolling average (green above baseline, red below), the dotted line is RHR, and the strip along the bottom is kcal. Tap a dot for that night's numbers.
 - **60D chart:** a cleaner trend view without rings.
-- **Year at a Glance:** HRV / RHR / Kcal / Temp / Ect / Feel / Grade *(v2)* heatmap.
+- **Year at a Glance:** HRV / RHR / Kcal / Temp / Ect / Feel / Grade heatmap.
 - **Data Analysis:** every day with any data (including kcal-only days) showing HRV · RHR · RR · Temp · Kcal, period averages, sorting, note search and tag filters. Tap a blank value (—) to type it in, tap a filled one to delete just that, tap a note to edit it; swipe left to delete the day.
 
 ---
 
 ## Sync, backup & updates
 
-- **GitHub sync** (set via the cloud button in v2, ⟳ in the classic app — a cloud with a tick means connected, a crossed-out cloud means not connected): each user's data is stored in `data/<user>.json`. The token is kept in the browser only.
-- **Merging:** there's one reading per date. In v2, each device remembers what it last synced, so edits and deletions made on one reach the others; if the same entry was changed on two devices before they synced, the last one to sync wins. Entries deleted or replaced on a device are remembered, so a sync can't bring them back.
-- **Offline** *(v2)*: changes are kept on the device, even if the app is closed, and are merged and uploaded next time it connects.
-- **Saving:** saves run one at a time. Changes made during an upload go up together in one follow-up save, and a dropped connection gets one quiet retry. In v2 the cloud button shows each save (pulsing while saving, a green flash when saved, a red dot after a failed save until the next one succeeds) instead of a popup.
+- **GitHub sync** (set via the cloud button — a cloud with a tick means connected, a crossed-out cloud means not connected): each user's data is stored in `data/<user>.json`. The token is kept in the browser only.
+- **Merging:** there's one reading per date. Each device remembers what it last synced, so edits and deletions made on one reach the others; if the same entry was changed on two devices before they synced, the last one to sync wins. Entries deleted or replaced on a device are remembered, so a sync can't bring them back.
+- **Offline**: changes are kept on the device, even if the app is closed, and are merged and uploaded next time it connects.
+- **Saving:** saves run one at a time. Changes made during an upload go up together in one follow-up save, and a dropped connection gets one quiet retry. The cloud button shows each save (pulsing while saving, a green flash when saved, a red dot after a failed save until the next one succeeds) instead of a popup.
 - **CSV backup:** **≡ → Export CSV** saves `Baseline_Backup.csv` with the columns `date, hrv, rhr, temp, note, tag, activities, ectopy, rr, kcal, feel, sleep, naps`. `activities` holds Sick/Sauna/Cold, `kcal` holds the previous day's items as `Name=kcal;Name=kcal`, and `sleep` holds the night as `total/deep/core/rem/awake/start-end` (minutes, then clock times). **Import CSV** restores it (adding only what's missing).
-- **Updates:** in v2 the **Update** button on the right of the bottom bar shows the app version; tap it to check. When a newer version is ready it lights up with a dot and reads **Update** — tap to load it. (The classic app shows the version in its footer and an **UPDATE READY** button.)
+- **Updates:** the **Update** button on the right of the bottom bar shows the app version; tap it to check. When a newer version is ready it lights up with a dot and reads **Update** — tap to load it.
 
 ---
 
@@ -196,11 +196,12 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 | File | Purpose |
 |---|---|
-| `v2/index.html` | Version 2, the one being developed: HTML, CSS and JS in one file |
-| `index.html` | The classic app, also one file (no longer changed) |
-| `sw.js` | Service worker: network-first HTML, cached fonts, icons and Chart.js |
+| `v2/index.html` | The whole app: HTML, CSS and JS in one file |
+| `index.html` | Sends the original address to `v2/` |
+| `sw.js` | Service worker: network-first page with an offline copy, cached font, icons and Chart.js |
 | `manifest.json` | PWA manifest |
-| `fonts/` | Self-hosted fonts |
+| `fonts/` | Self-hosted font |
+| `archive/classic/` | The first version, kept for reference (stored as text so it can't run) |
 | `data/<user>.json` | Synced data per user |
 | `data/inbox-<user>…` | Shortcut uploads waiting to be imported |
 

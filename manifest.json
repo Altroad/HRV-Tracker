@@ -2,7 +2,7 @@
   "name": "Baseline",
   "short_name": "Baseline",
   "description": "HRV, RHR, respiratory rate and wrist temperature overnight tracker",
-  "start_url": "/HRV-Tracker/",
+  "start_url": "/HRV-Tracker/v2/",
   "display": "standalone",
   "background_color": "#0f1218",
   "theme_color": "#0f1218",
