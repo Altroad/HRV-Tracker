@@ -693,7 +693,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.13.3';
+const APP_VERSION = '2.13.4';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -1552,7 +1552,7 @@ function renderChart() {
   const pr = Math.max(4, Math.min(20, Math.floor(currentPtW / 2))) * (chartRange <= 14 || isSparse ? 1.5 : 1);
 
   const datasets = [
-    { data: values, borderColor: (chartRange <= 14 || isSparse) ? COLORS.accent : cssVar('--axis-label'), borderWidth: (chartRange <= 14 || isSparse) ? 2.25 : 1.1, pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0.3 },
+    { data: values, borderColor: cssVar(chartRange <= 14 || isSparse ? '--accent' : '--axis-label'), borderWidth: chartRange <= 14 || isSparse ? 5 : 1.1, pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0.3 },
     { data: baselineArr, borderColor: cssVar('--baseline-line'), borderWidth: 6, borderDash: [5,4], pointRadius: 0, fill: false },
     { data: rollingAvg, borderWidth: 5, pointRadius: 0, fill: false, tension: 0.4, spanGaps: true, segment: { borderColor: ctx => rollingAvg[ctx.p1DataIndex] >= BASELINE ? '#00e676' : '#ff1744' } }
   ];
