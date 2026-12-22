@@ -53,6 +53,7 @@
     --hm-empty:#18212a; --hm-text:rgba(255,255,255,0.32);
     --popup-bg:#10161c;
     --zone-text-filter:none;
+    --sleep-deep:#6686ff; --sleep-core:#00e5ff; --sleep-rem:#ce93d8;
   }
   :root[data-theme="light"] {
     color-scheme:light;
@@ -70,6 +71,7 @@
     /* The zone colours are tuned for a dark background; on white, deepen any text
        drawn in them so it stays readable (fills, rings and dots are unaffected). */
     --zone-text-filter:brightness(0.74) saturate(1.3);
+    --sleep-deep:#3b5bdb; --sleep-core:#0e7490; --sleep-rem:#8b3fb0;
   }
 
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -324,7 +326,7 @@
   .calc-cell.deep { background:color-mix(in srgb, #3b82f6 14%, transparent); color:#60a5fa; }
   .calc-cell.core { background:var(--accent-soft); color:var(--accent); }
   .calc-cell.deep.dropped, .calc-cell.core.dropped { color:var(--red); background:color-mix(in srgb, var(--red) 9%, transparent); }
-  :root[data-theme="light"] .calc-chip.deep, :root[data-theme="light"] .calc-cell.deep { color:#2563eb; }
+  :root[data-theme="light"] .calc-chip.deep:not(.dropped), :root[data-theme="light"] .calc-cell.deep:not(.dropped) { color:#2563eb; }
   .calc-yday { margin-top:12px; padding-top:11px; border-top:1px solid var(--border); display:flex; flex-direction:column; align-items:center; gap:10px; }
   .calc-yday-row { display:flex; align-items:center; justify-content:center; gap:12px; }
   .calc-yday-label { font-family:var(--font-mono); font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); }
@@ -426,7 +428,8 @@
   .jnl-search:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
 
   /* ---------- Toast & floating buttons ---------- */
-  .toast { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); left:50%; transform:translate(-50%, -16px); max-width:calc(100vw - 32px); text-align:center; background:var(--text); color:var(--bg); padding:11px 18px; border-radius:999px; font-family:var(--font-body); font-weight:600; font-size:13px; opacity:0; transition:opacity .3s, transform .35s var(--ease-spring); pointer-events:none; z-index:10001; box-shadow:var(--shadow-pop); max-width:calc(100vw - 32px); text-align:center; }
+  /* Just under the pinned title bar, clear of the logo and buttons */
+  .toast { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 74px); left:50%; transform:translate(-50%, -16px); background:var(--text); color:var(--bg); padding:11px 18px; border-radius:999px; font-family:var(--font-body); font-weight:600; font-size:13px; opacity:0; transition:opacity .3s, transform .35s var(--ease-spring); pointer-events:none; z-index:10001; box-shadow:var(--shadow-pop); max-width:calc(100vw - 32px); text-align:center; }
   .toast.show { opacity:1; transform:translate(-50%, 0); }
 
   /* ---------- Modals: bottom sheets on phones, centred on wider screens ---------- */
@@ -519,7 +522,7 @@
   <div class="bl-cell">
     <div class="bl-label">KCAL</div>
     <div class="bl-value" id="blKcalVal" style="color:var(--muted)">—</div>
-    <div class="bl-period" id="blKcalPeriod">av</div>
+    <div class="bl-period" id="blKcalPeriod">avg</div>
   </div>
 </div>
 
@@ -690,11 +693,11 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.13.1';
+const APP_VERSION = '2.13.2';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
-const CHART = { minV: 20, maxV: 130, height: 260 };
+const CHART = { minV: 20, maxV: 130, height: 260, padTop: 10, padBottom: 32 };
 // Theme colour tokens, read live from the stylesheet so canvas drawing follows
 // light/dark. The zone colours stay fixed: they read on both backgrounds.
 const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -987,7 +990,6 @@ const rrDevFor = date => { const b = rrBaselineFor(date); return b === null || r
 const rrZoneOf = dev => dev === null ? null : dev <= -1 ? 'Low' : dev < 1 ? 'Normal' : dev < 2 ? 'Elevated' : 'High';
 const rrZoneColor = dev => ({ Low: '#64b5f6', Normal: '#4caf50', Elevated: '#ff6d00', High: '#f44336' })[rrZoneOf(dev)] || '#a0b4c0';
 // Chart ring: green normal, red anomaly, grey while the baseline builds
-const rrRingColor = dev => dev === null ? '#a0b4c0' : dev >= RR_ANOMALY ? '#f44336' : '#4caf50';
 // Each workoutData[date] is either a number (legacy/imported) or [{name, kcal}, ...]
 function getKcalTotal(date) {
   const v = workoutData[date];
@@ -1215,7 +1217,7 @@ function rollingAverage(values, window = 7) {
 // ---------- Chart axes ----------
 // Both axes sit outside the scrolling chart: HRV on the left, RHR on the right.
 function drawAxis(id, name, { min, max, top, color, right }) {
-  const c = $(id), dpr = window.devicePixelRatio || 1, W = 28, H = CHART.height, padTop = 10, h = H - padTop - 32;
+  const c = $(id), dpr = window.devicePixelRatio || 1, W = 28, H = CHART.height, padTop = CHART.padTop, h = H - padTop - CHART.padBottom;
   c.width = W * dpr; c.height = H * dpr;
   c.style.width = W + 'px'; c.style.height = H + 'px';
   const ctx = c.getContext('2d');
@@ -1247,9 +1249,9 @@ function buildSleepHtml({ total, deep, core, rem }) {
   const SEP = '<span style="color:var(--muted);padding:0 4px"> · </span>';
   const lbl = (l, col) => `<span style="color:${col};opacity:0.6;margin-right:3px">${l}</span>`;
   let html = lbl('T','var(--text)') + `<span style="color:var(--text)">${f(total)}</span>`;
-  if (deep > 0) html += SEP + lbl('D','#6686ff') + `<span style="color:#6686ff">${f(deep)}</span>`;
-  if (core > 0) html += SEP + lbl('C','#00e5ff') + `<span style="color:#00e5ff">${f(core)}</span>`;
-  if (rem  > 0) html += SEP + lbl('R','#ce93d8') + `<span style="color:#ce93d8">${f(rem)}</span>`;
+  if (deep > 0) html += SEP + lbl('D','var(--sleep-deep)') + `<span style="color:var(--sleep-deep)">${f(deep)}</span>`;
+  if (core > 0) html += SEP + lbl('C','var(--sleep-core)') + `<span style="color:var(--sleep-core)">${f(core)}</span>`;
+  if (rem  > 0) html += SEP + lbl('R','var(--sleep-rem)') + `<span style="color:var(--sleep-rem)">${f(rem)}</span>`;
   return html;
 }
 
@@ -1324,17 +1326,15 @@ function buildPointsPlugin(values, pr, sortedDates, showRings) {
       if (!meta) return;
 
       meta.data.forEach((pt, i) => {
-        const rr = rrData[sortedDates[i]];
-        const temp = tempData[sortedDates[i]];
-        // At 60D the per-day RR/temp rings collide into an unreadable field, so
-        // the trend view drops them — RHR reads from its own line, and the bold
-        // 7-day-average line carries the HRV story.
+        // A ring marks a night that's off: breathing raised, then temperature outside its
+        // normal band. Each leaves a 2px gap from the one inside it. The 60D trend is too
+        // tightly packed for them.
+        let edge = pr;
         if (showRings) {
-          const ring = (r, color) => { ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke(); };
-          // Inner: breathing (green normal, red when raised, grey until there's a baseline).
-          // Outer: temperature zone. Each leaves a 2px gap from the one inside it.
-          if (rr !== undefined) ring(pr + 4, rrRingColor(rrDevFor(sortedDates[i])));
-          if (temp !== undefined) ring(pr + 10, tempZoneColor(temp));
+          const ring = color => { ctx.beginPath(); ctx.arc(pt.x, pt.y, edge + 4, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke(); edge += 6; };
+          const rrDev = rrDevFor(sortedDates[i]), tDev = tempDevFor(sortedDates[i]);
+          if (rrDev >= RR_ANOMALY) ring(rrZoneColor(rrDev));
+          if (Math.abs(tDev) > TEMP_ANOMALY) ring(tempZoneColor(tempData[sortedDates[i]]));
         }
         // HRV dot
         ctx.save();
@@ -1343,9 +1343,8 @@ function buildPointsPlugin(values, pr, sortedDates, showRings) {
         ctx.fillStyle = colorForHRV(values[i]);
         ctx.fill();
         if (tappedIdx === i) {
-          const ringR = showRings ? (temp !== undefined ? 14 : rr !== undefined ? 8 : 4) : 4;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pr + ringR, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, edge + 4, 0, Math.PI * 2);
           ctx.strokeStyle = cssVar('--text');
           ctx.lineWidth = 2;
           ctx.stroke();
@@ -1556,21 +1555,18 @@ function renderChart() {
     { data: baselineArr, borderColor: cssVar('--baseline-line'), borderWidth: 6, borderDash: [5,4], pointRadius: 0, fill: false },
     { data: rollingAvg, borderWidth: 5, pointRadius: 0, fill: false, tension: 0.4, spanGaps: true, segment: { borderColor: ctx => rollingAvg[ctx.p1DataIndex] >= BASELINE ? '#00e676' : '#ff1744' } }
   ];
+  const dpr = window.devicePixelRatio || 1;
   const chartScales = {
     // offset: centre each day in its slot, so the first and last dots (and their
     // rings) aren't cut in half at the chart's edges
-    x: { offset: true, grid: { color: cssVar('--grid') }, ticks: (chartRange <= 14 || isSparse)
-      ? { color: cssVar('--text-2'), font: { family: 'DM Sans', size: 20, weight: '600' } }
-      : { color: cssVar('--text-2'), font: { family: 'DM Sans', size: 20, weight: '600' },
-          autoSkip: false,
-          callback: (val, idx) => {
-            const d = new Date(sorted[idx].date);
-            const prev = idx > 0 ? new Date(sorted[idx-1].date) : null;
-            if (idx === 0 || (prev && prev.getMonth() !== d.getMonth()))
-              return MONTHS_LONG[d.getMonth()].slice(0, 3);
-            return '';
-          }
+    x: { offset: true, grid: { color: cssVar('--grid') }, afterFit: s => { s.height = CHART.padBottom * dpr; },
+      ticks: { color: cssVar('--text-2'), font: { family: '"DM Sans", system-ui, sans-serif', size: 10 * dpr, weight: '600' }, autoSkip: false, maxRotation: 0,
+        // 14D: every second day, counting back from the latest. 60D: each month's name.
+        callback: (val, idx) => {
+          if (chartRange <= 14 || isSparse) return (n - 1 - idx) % 2 ? '' : labels[idx];
+          return idx && sorted[idx - 1].date.slice(0, 7) === sorted[idx].date.slice(0, 7) ? '' : MONTHS_LONG[+sorted[idx].date.slice(5, 7) - 1].slice(0, 3);
         }
+      }
     },
     y: { display: false, min: CHART.minV, max: CHART.maxV }
   };
@@ -1590,6 +1586,7 @@ function renderChart() {
       // (9x the work on a 3x iPhone). Its coordinate space, and so every font,
       // line width and radius tuned against it, is unchanged.
       devicePixelRatio: 1,
+      layout: { padding: { top: CHART.padTop * dpr } },
       plugins: { legend: { display: false }, tooltip: { enabled: false } },
       scales: chartScales
     }
@@ -2133,7 +2130,7 @@ function updateBaseline() {
   // Kcal: the last 42 days, rest days included (a plain average until 42 days are logged)
   const days = Object.keys(workoutData).sort(), from = days.length >= 42 ? isoAdd(days.at(-1), -41) : '';
   kcalBaseline = days.length ? Math.round(days.filter(d => d >= from).reduce((s, d) => s + getKcalTotal(d), 0) / Math.min(days.length, 42)) : 0;
-  if (days.length) strip('Kcal', kcalBaseline.toLocaleString(), kcalHeatmapColor(kcalBaseline, kcalBaseline), `${Math.min(days.length, 42)}d av`); else strip('Kcal', '—', muted, 'av');
+  if (days.length) strip('Kcal', kcalBaseline.toLocaleString(), kcalHeatmapColor(kcalBaseline, kcalBaseline), `${Math.min(days.length, 42)}d avg`); else strip('Kcal', '—', muted, 'avg');
 
   // Everything memoised is judged against these figures, so it's stale if one has moved.
   const now = [BASELINE, rhrBaseline, kcalBaseline].join();
@@ -3560,7 +3557,7 @@ function showInfoModal() {
       A late night pushes your sleep later, so the fixed Core top-up and RHR windows can shift with it — up to 1 hour later. Set it from ≡ → <em>Capture Window</em> (under Overnight Capture):<br>
       <strong>Auto</strong> — shifts by how much later than 11:30pm your first deep cycle began (rounded to 5 minutes, capped at 1 hour). Normal nights stay at the default.<br>
       <strong>Manual</strong> — a 0–60 minute slider. It stays set until you change it.<br>
-      The deep anchor always follows your actual deep sleep; only the top-up and RHR windows move. The Today panel shows what was applied, e.g. <em>AUTO · deep 22:16 · window default</em>.<br><br>
+      The deep anchor always follows your actual deep sleep; only the top-up and RHR windows move. When they've moved, the Today panel says so, e.g. <em>AUTO · deep 00:05 · window +35 min</em>.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">BASELINE, ZONES &amp; STATUS</strong><br>
       Your HRV baseline is the average of the last 12 months of readings (all data until you have 12 months). Zones scale from it: <strong>High</strong> ≥ 110% · <strong>Good</strong> 95–110% · <strong>OK</strong> 80–95% · <strong>Low</strong> below 80%. The status line under the recovery ring explains today's grade in a sentence — the rule that set it (Primed, a big-day or catch-up cap, illness) or the score's main reasons, then what to do — and adds a note when wrist temperature or breathing rate is raised. Tap the status card for the <em>Recovery Reference</em>: the grades on your own scale, what moves the score, the rules with your current numbers, the alarms and the zones. Four warning signals — HRV Low, RHR High, temperature more than +0.5° and breathing rate +1 or more — escalate it: temperature and breathing both up while HRV holds is an <em>early illness signal</em> (amber); any three is a <em>triple-system alarm</em> and all four a <em>quadruple-system alarm</em> (red). The line, the ring and the alarms all judge the same morning.<br><br>
@@ -3574,7 +3571,7 @@ function showInfoModal() {
       Breaths per minute while asleep — the plain average of every Apple Watch sample taken during Core, Deep or REM sleep (Awake and daytime samples are left out), so it matches apps such as AutoSleep. It barely moves night to night, which is what makes a rise meaningful: 1+ breath/min above normal is an early sign of illness or overreaching. Each night is compared with the average of the 30 nights before it (a baseline needs 7; until then you can give a starting value via ≡ → Set Baselines):<br>
       ${dot('#64b5f6')} −1 or more below Low &nbsp; ${dot('#4caf50')} −1 to +1 Normal &nbsp; ${dot('#ff6d00')} +1 to +2 Elevated &nbsp; ${dot('#f44336')} +2 or more High<br>
       Low isn't a warning: a lower sleeping rate usually means deeper, calmer sleep or improving fitness, and it's normal for a while after returning from altitude.<br>
-      See it in the top card's RR view and as the inner ring on the 14D chart.<br><br>
+      See it in the top card's RR view; a raised night is ringed on the 14D chart.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">WRIST TEMPERATURE</strong><br>
       Apple Watch measures skin temperature each night; the capture reads it from the wrist-temperature export. Zones against your baseline:<br>
@@ -3600,7 +3597,7 @@ function showInfoModal() {
       Log it on the morning entry for the <em>previous day's</em> ride, like kcal. A logged <strong>ECT 0</strong> means a clean ride that would have shown it; use <strong>ECT X</strong> when the ride was too easy to tell. Both are kept separate from a day you didn't log. Grades show as pills, can be used as Analysis filters, and the <em>Ect</em> heatmap mode colours the ride day itself.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">CHART &amp; HEATMAP</strong><br>
-      <strong>14D</strong> — each night's HRV dot with an inner ring for respiratory rate (green normal, red 1+ breath/min above baseline, grey while the baseline builds) and an outer ring for temperature zone; scroll back through the last 8 months. <strong>60D</strong> — a cleaner trend view without the rings. The bold line is your rolling average (green above baseline, red below); the dotted line is RHR. Tap a dot for that night's numbers.<br>
+      <strong>14D</strong> — each night's HRV as a dot. A ring means something was off that night: orange or red for breathing 1+ or 2+ breaths/min above baseline, red or blue for temperature more than 0.5° above or below; scroll back through the last 8 months. <strong>60D</strong> — a cleaner trend view without the rings. The bold line is your rolling average (green above baseline, red below); the dotted line is RHR. Tap a dot for that night's numbers.<br>
       <strong>Year at a glance</strong> — switch between HRV, RHR, Kcal, Temp, Ect, Feel and Grade. Kcal and Ect colour the activity day; the others colour the morning.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">ANALYSIS TOOL</strong><br>
@@ -3688,7 +3685,7 @@ function showResult() {
     setResultDate(date || '');
     fill('calcValue', s.hrv, s.hrvColor);
     fill('calcReadings', s.readings);
-    fill('calcWindowInfo', s.windowInfo || '', 'var(--muted)');  show('calcWindowInfo', s.windowInfoVisible);
+    fill('calcWindowInfo', s.windowInfo || '', 'var(--muted)');  show('calcWindowInfo', /\+/.test(s.windowInfo));   // only when it moved
     fill('calcRHRValue', s.rhr, s.rhrColor);                     show('calcRHRDisplay', s.rhrVisible);
     fill('calcRHRWindow', s.rhrWindow || '');                    show('calcRHRWindow', s.rhrWindowVisible);
 
@@ -4312,6 +4309,8 @@ async function init() {
     }
   } catch {}
   drawYAxis();
+  // A canvas keeps the font it was drawn with, so draw the chart again once ours is in.
+  document.fonts?.load('600 10px "DM Sans"').then(() => { drawYAxis(); renderChart(); }).catch(() => {});
   // Show this device's copy straight away, then bring GitHub's in.
   loadRecords();
   loadReadings();

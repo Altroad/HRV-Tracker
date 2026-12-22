@@ -174,7 +174,7 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 ## Chart, heatmap & analysis
 
-- **14D chart:** each night's HRV dot has an inner ring for **RR** (green normal, red elevated, grey while the baseline builds) and an outer ring for **temperature** zone. The bold line is the rolling average (green above baseline, red below), the dotted line is RHR, and the strip along the bottom is kcal. Tap a dot for that night's numbers.
+- **14D chart:** each night's HRV is a dot, ringed only when something was off: orange or red for **RR** 1+ or 2+ above baseline, red or blue for **temperature** more than 0.5° above or below. The bold line is the rolling average (green above baseline, red below), the dotted line is RHR, and the strip along the bottom is kcal. Tap a dot for that night's numbers.
 - **60D chart:** a cleaner trend view without rings.
 - **Year at a Glance:** HRV / RHR / Kcal / Temp / Ect / Feel / Grade heatmap.
 - **Data Analysis:** every day with any data (including kcal-only days) showing HRV · RHR · RR · Temp · Kcal, period averages, sorting, note search and tag filters. Tap a blank value (—) to type it in, tap a filled one to delete just that, tap a note to edit it; swipe left to delete the day.
