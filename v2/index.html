@@ -693,7 +693,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.13.2';
+const APP_VERSION = '2.13.3';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -1548,7 +1548,8 @@ function renderChart() {
 
   const canvas = sizeChartCanvas(n);
   const labels = sorted.map(r => fmtDate(new Date(r.date)));
-  const pr = Math.max(4, Math.min(20, Math.floor(currentPtW / 2)));
+  // Dot radius: roomy at 14D, small where 60 of them share the width
+  const pr = Math.max(4, Math.min(20, Math.floor(currentPtW / 2))) * (chartRange <= 14 || isSparse ? 1.5 : 1);
 
   const datasets = [
     { data: values, borderColor: (chartRange <= 14 || isSparse) ? COLORS.accent : cssVar('--axis-label'), borderWidth: (chartRange <= 14 || isSparse) ? 2.25 : 1.1, pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0.3 },
