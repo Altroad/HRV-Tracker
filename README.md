@@ -44,8 +44,8 @@ The status card's ring shows the day's grade: **A+ / A / A−** Prime, **B+ / B 
 | # | Panel | What it shows |
 |---|---|---|
 | 1 | **Baselines strip** | Current baselines: HRV · RHR · RR · TEMP · KCAL |
-| 2 | **Top card** | Latest / 3D avg / 7D avg / Trend, with the zones underneath. It auto-rotates HRV → RHR → RR → Kcal → Temp every 5 s; tap to flip manually (auto-rotation stops for the session). |
-| 3 | **Status** | A combined verdict from the latest night, with HRV · RHR · RR · Temp columns. Tap it for the reference sheet. |
+| 2 | **Status** | A combined verdict from the latest night, with HRV · RHR · RR · Temp columns. Tap it for the reference sheet. |
+| 3 | **Averages card** | Latest / 3D avg / 7D avg / Trend, with the zones underneath. It auto-rotates HRV → RHR → RR → Kcal → Temp every 5 s; tap to flip manually (auto-rotation stops for the session). |
 | 4 | **Today panel** | The night's HRV · RHR · RR · TEMP, the sleep-stage strip and stats, and the readings used. Below a divider is the previous day's activity: kcal (tap to edit), Quick Add **+** and tags. |
 | 5 | **Chart** | 14D / 60D trend of HRV, RHR, RR, Temp and Kcal |
 | 6 | **Year at a Glance** | Heatmap: HRV, RHR, Kcal, Temp, Ect, Feel or Grade |
@@ -151,7 +151,7 @@ A morning rating at the top of the Today panel, so subjective feel can be compar
 |---|---|---|---|---|
 | Wrecked | Flat | OK | Good | Great |
 
-- **Blind mode:** until you rate a fresh result, the morning's numbers stay blurred (top card, status, Today figures and readings), so they can't influence the rating.
+- **Blind mode:** until you rate a fresh result, the morning's numbers stay blurred (status, averages card, Today figures and readings), so they can't influence the rating.
 - After rating it collapses to a pill; tap it to change. Any day can also be rated from its tag picker.
 - Shows as a FEEL pill on Analysis entries (filter and sort by it) and as the **Feel** heatmap mode.
 

@@ -131,7 +131,7 @@
   .reveal { animation:rise .55s var(--ease-out) both; animation-delay:calc(var(--i, 0) * 70ms); }
   @keyframes rise { from { opacity:0; transform:translateY(14px) scale(.99); } to { opacity:1; transform:none; } }
 
-  /* ---------- Panel 2: rotating top card with zones ---------- */
+  /* ---------- Panel 3: rotating averages card with zones ---------- */
   .today-card { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; cursor:pointer; position:relative; user-select:none; padding:16px 10px 12px; }
   .today-card::after { content:''; position:absolute; top:12px; right:14px; width:7px; height:7px; border-radius:50%; background:var(--accent); opacity:0.9; box-shadow:0 0 0 4px var(--accent-soft); transition:background .3s, box-shadow .3s; }
   .today-card.rhr-mode::after { background:var(--green); box-shadow:0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent); }
@@ -164,7 +164,7 @@
   .menu-btn:active, .sync-btn:active, .info-btn:active, .theme-btn:active, .range-btn:active, .modal-btn:active, .quick-add-btn:active,
   .menu-btn.pressed, .sync-btn.pressed, .info-btn.pressed, .theme-btn.pressed, .range-btn.pressed, .modal-btn.pressed, .quick-add-btn.pressed { transform:scale(0.92); }
 
-  /* ---------- Panel 3: status with recovery rings ---------- */
+  /* ---------- Panel 2: status with recovery rings ---------- */
   .status-bar { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:13px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:11px; position:relative; box-shadow:var(--shadow); cursor:pointer; overflow:hidden; }
   .status-bar::before { content:''; position:absolute; inset:0; background:radial-gradient(90% 120% at 0% 0%, var(--hero-glow, transparent), transparent 60%); opacity:.55; pointer-events:none; transition:background .6s ease; }
   .status-top { display:flex; align-items:center; gap:16px; position:relative; }
@@ -526,7 +526,33 @@
   </div>
 </div>
 
-<div class="card today-card reveal" id="todayCard" onclick="flipMetrics()" style="--i:2">
+<div class="status-bar reveal" onclick="showStatesModal()" style="--i:2">
+  <div class="status-top">
+    <!-- Recovery ring: outer = today's recovery grade, inner = RHR zone -->
+    <div class="hero-ring" role="button" aria-label="Recovery grade — tap to tune" onclick="event.stopPropagation(); showTuneModal()">
+      <svg viewBox="0 0 100 100">
+        <circle class="ring-track" cx="50" cy="50" r="44" stroke-width="9"/>
+        <circle class="ring-fill" id="heroRingHRV" cx="50" cy="50" r="44" stroke-width="9" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
+        <circle class="ring-track" cx="50" cy="50" r="32" stroke-width="6"/>
+        <circle class="ring-fill" id="heroRingRHR" cx="50" cy="50" r="32" stroke-width="6" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
+      </svg>
+      <div class="hero-ring-center"><div class="hero-ring-val" id="heroRingVal">—</div><div class="hero-ring-lbl" id="heroRingLbl">Recovery</div></div>
+    </div>
+    <div class="status-copy">
+      <div class="status-kicker" id="statusKicker">Recovery</div>
+      <div class="status-text" id="statusText">Add your first reading to get started</div>
+      <button class="sym-pill" id="symPill" type="button" onclick="event.stopPropagation(); showSymptomsModal()" hidden><span class="sym-dot"></span><span class="sym-lbl">Symptoms</span><b id="symWord"></b></button>
+    </div>
+  </div>
+  <div class="status-subs">
+    <div class="status-sub" id="statusSub"></div>
+    <div class="status-sub" id="statusSubRHR"></div>
+    <div class="status-sub" id="statusSubRR"></div>
+    <div class="status-sub" id="statusSubTemp"></div>
+  </div>
+</div>
+
+<div class="card today-card reveal" id="todayCard" onclick="flipMetrics()" style="--i:3">
   <div class="metric">
     <div class="metric-label" id="latestLabel">Latest</div>
     <div class="metric-value" id="latestHRV" style="color:var(--accent)">—</div>
@@ -556,32 +582,6 @@
     <div class="zone-card"><div class="zone-label" id="zoneLabelGood">Good</div><div class="zone-range" id="zoneGood" style="color:var(--green)">75–90</div></div>
     <div class="zone-card"><div class="zone-label" id="zoneLabelOK">OK</div><div class="zone-range" id="zoneOK" style="color:var(--orange)">59–75</div></div>
     <div class="zone-card"><div class="zone-label" id="zoneLabelLow">Low</div><div class="zone-range" id="zoneLow" style="color:var(--red)">&lt;59</div></div>
-  </div>
-</div>
-
-<div class="status-bar reveal" onclick="showStatesModal()" style="--i:3">
-  <div class="status-top">
-    <!-- Recovery ring: outer = today's recovery grade, inner = RHR zone -->
-    <div class="hero-ring" role="button" aria-label="Recovery grade — tap to tune" onclick="event.stopPropagation(); showTuneModal()">
-      <svg viewBox="0 0 100 100">
-        <circle class="ring-track" cx="50" cy="50" r="44" stroke-width="9"/>
-        <circle class="ring-fill" id="heroRingHRV" cx="50" cy="50" r="44" stroke-width="9" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
-        <circle class="ring-track" cx="50" cy="50" r="32" stroke-width="6"/>
-        <circle class="ring-fill" id="heroRingRHR" cx="50" cy="50" r="32" stroke-width="6" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
-      </svg>
-      <div class="hero-ring-center"><div class="hero-ring-val" id="heroRingVal">—</div><div class="hero-ring-lbl" id="heroRingLbl">Recovery</div></div>
-    </div>
-    <div class="status-copy">
-      <div class="status-kicker" id="statusKicker">Recovery</div>
-      <div class="status-text" id="statusText">Add your first reading to get started</div>
-      <button class="sym-pill" id="symPill" type="button" onclick="event.stopPropagation(); showSymptomsModal()" hidden><span class="sym-dot"></span><span class="sym-lbl">Symptoms</span><b id="symWord"></b></button>
-    </div>
-  </div>
-  <div class="status-subs">
-    <div class="status-sub" id="statusSub"></div>
-    <div class="status-sub" id="statusSubRHR"></div>
-    <div class="status-sub" id="statusSubRR"></div>
-    <div class="status-sub" id="statusSubTemp"></div>
   </div>
 </div>
 
@@ -693,7 +693,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.13.5';
+const APP_VERSION = '2.13.6';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -2173,7 +2173,7 @@ function updateMetrics() {
   setStatus(Math.round(meanOf(sortByDate(readings).slice(-3).map(r => r.hrv))));
 }
 
-// The top card rotates through one view per metric. Each is described the same way — three
+// The averages card rotates through one view per metric. Each is described the same way — three
 // figures, a trend and four zones — and painted by applyMetricsMode. No data, no view.
 //   cells: [value, colour, caption, caption colour, label]   zones: [name, colour, range]
 const views = {};
@@ -2245,7 +2245,7 @@ function applyMetricsMode(mode) {
   v.zones.forEach(([name, color, range], i) => { put(CARD_ZONES[i][0], name); put(CARD_ZONES[i][1], escapeHtml(range), color); });
 }
 
-// Auto-rotate the top card (and zones) every 5s until the first tap — a tap
+// Auto-rotate the averages card (and zones) every 5s until the first tap — a tap
 // turns auto-rotation off for the rest of the session (until the app reloads)
 // and the card is then flipped manually. Skipped while the app is hidden or a
 // modal/journal is open.
@@ -3572,7 +3572,7 @@ function showInfoModal() {
       Breaths per minute while asleep — the plain average of every Apple Watch sample taken during Core, Deep or REM sleep (Awake and daytime samples are left out), so it matches apps such as AutoSleep. It barely moves night to night, which is what makes a rise meaningful: 1+ breath/min above normal is an early sign of illness or overreaching. Each night is compared with the average of the 30 nights before it (a baseline needs 7; until then you can give a starting value via ≡ → Set Baselines):<br>
       ${dot('#64b5f6')} −1 or more below Low &nbsp; ${dot('#4caf50')} −1 to +1 Normal &nbsp; ${dot('#ff6d00')} +1 to +2 Elevated &nbsp; ${dot('#f44336')} +2 or more High<br>
       Low isn't a warning: a lower sleeping rate usually means deeper, calmer sleep or improving fitness, and it's normal for a while after returning from altitude.<br>
-      See it in the top card's RR view; a raised night is ringed on the 14D chart.<br><br>
+      See it in the averages card's RR view; a raised night is ringed on the 14D chart.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">WRIST TEMPERATURE</strong><br>
       Apple Watch measures skin temperature each night; the capture reads it from the wrist-temperature export. Zones against your baseline:<br>
@@ -3583,7 +3583,7 @@ function showInfoModal() {
       An entry's kcal is from the <em>previous day's</em> activity — the ride that shaped that morning's HRV. Workouts come in with the capture. If both Strava and Garmin record the same ride, it's counted once, preferring Strava's figure (Garmin fills in when Strava has nothing). Add extra activity with the <strong>+</strong> on the Today panel (Quick Add — set your presets via ≡ → Configure Quick Add) or ≡ → Log Reading; tap an entry's KCAL in the Analysis tool to edit or remove items. The Today panel updates straight away. The KCAL baseline is your average over the last 42 days.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">HOW YOU FEEL</strong><br>
-      A morning rating at the top of the Today panel: 1 Wrecked · 2 Flat · 3 OK · 4 Good · 5 Great. Until you rate a fresh result, the morning's numbers (top card, status, Today figures and readings) stay blurred, so they can't colour how you say you feel. Tap the pill to change it, or rate any day from its tag picker. It shows as a FEEL pill on Analysis entries (filter and sort by it) and as the Feel heatmap mode, so you can compare it with the data.<br><br>
+      A morning rating at the top of the Today panel: 1 Wrecked · 2 Flat · 3 OK · 4 Good · 5 Great. Until you rate a fresh result, the morning's numbers (status, averages card, Today figures and readings) stay blurred, so they can't colour how you say you feel. Tap the pill to change it, or rate any day from its tag picker. It shows as a FEEL pill on Analysis entries (filter and sort by it) and as the Feel heatmap mode, so you can compare it with the data.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">TAGS</strong><br>
       Tap a tag pill (or <em>TAG</em>) on the Today panel or an Analysis entry to open the picker at the bottom of the screen. Lit options are active; tap to switch on or off, and the picker stays open until you tap outside it.<br>
