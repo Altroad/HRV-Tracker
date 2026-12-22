@@ -44,11 +44,11 @@ The status card's ring shows the day's grade: **A+ / A / A−** Prime, **B+ / B 
 |---|---|---|
 | 1 | **Baselines strip** | Current baselines: HRV · RHR · RR · TEMP · KCAL |
 | 2 | **Top card** | Latest / 3D avg / 7D avg / Trend, with the zones underneath. It auto-rotates HRV → RHR → RR → Kcal → Temp every 5 s; tap to flip manually (auto-rotation stops for the session). |
-| 3 | **Status** | A combined verdict from the latest night, with HRV · RHR · RR · Temp columns. Tap it for the Status Reference. |
+| 3 | **Status** | A combined verdict from the latest night, with HRV · RHR · RR · Temp columns. Tap it for the reference sheet. |
 | 4 | **Today panel** | The night's HRV · RHR · RR · TEMP, the sleep-stage strip and stats, and the readings used. Below a divider is the previous day's activity: kcal (tap to edit), Quick Add **+** and tags. |
-| 5 | **Capture Window** | Auto or manual shift of the overnight windows (below) |
+| 5 | **Capture Window** | Auto or manual shift of the overnight windows (below). In v2 it's in the ≡ menu. |
 | 6 | **Chart** | 14D / 60D trend of HRV, RHR, RR, Temp and Kcal |
-| 7 | **Year at a Glance** | Heatmap: HRV, RHR, Kcal, Temp or Ect |
+| 7 | **Year at a Glance** | Heatmap: HRV, RHR, Kcal, Temp, Ect, Feel or Grade *(v2)* |
 | 8 | **Data Analysis** | Every entry, with averages, sorting, note search and tag filters |
 
 ---
@@ -65,7 +65,7 @@ An iOS Shortcut uploads the morning's Health Auto Export JSON to the inbox, eith
 Each reading is dated from the data itself, not from when the app was opened.
 
 ### Manual
-Copy the export and paste it via **≡ → Overnight Capture** (the classic app also has an **IMPORT** button). If that date already has a reading, you're asked to **REPLACE** or **KEEP** it.
+Copy the export and paste it via **≡ → Overnight Capture** (the classic app also has an **IMPORT** button). If that date already has a reading, you're asked to **REPLACE** or **KEEP** it. In v2, replacing keeps the day's tags, feel and note, and keeping changes nothing.
 
 ### Exports used
 | Export | Required | Used for |
@@ -86,7 +86,7 @@ Copy the export and paste it via **≡ → Overnight Capture** (the classic app 
 ### HRV: Overnight Capture
 1. **Deep sleep anchor.** Deep-sleep HRV readings are grouped into unbroken runs (Apple Watch samples about every 15 min; a gap over 20 min starts a new run). The middle 3 readings of the longest run form the anchor.
 2. **Top-up to 7.** Remaining Deep readings are added first, then Core-sleep readings inside the capture window (11:30pm–2:00am by default).
-3. **Trimmed mean.** The highest and lowest are dropped and the rest averaged. With 2 readings it's a plain average; 1 reading is used as is.
+3. **Trimmed mean.** The highest and lowest are dropped and the rest averaged. A night needs at least 3 readings.
 
 Chips show the readings used: dark blue = deep, cyan = core, dark red = trimmed. Readings recorded back to back share one bordered block.
 
@@ -176,8 +176,8 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 - **14D chart:** each night's HRV dot has an inner ring for **RR** (green normal, red elevated, grey while the baseline builds) and an outer ring for **temperature** zone. The bold line is the rolling average (green above baseline, red below), the dotted line is RHR, and the strip along the bottom is kcal. Tap a dot for that night's numbers.
 - **60D chart:** a cleaner trend view without rings.
-- **Year at a Glance:** HRV / RHR / Kcal / Temp / Ect / Feel heatmap.
-- **Data Analysis:** every day with any data (including kcal-only days) showing HRV · RHR · RR · Temp · Kcal, period averages, sorting, note search and tag filters. Tap a blank value (—) to type it in, tap a filled one to delete it, tap a note to edit it; swipe left to delete the day.
+- **Year at a Glance:** HRV / RHR / Kcal / Temp / Ect / Feel / Grade *(v2)* heatmap.
+- **Data Analysis:** every day with any data (including kcal-only days) showing HRV · RHR · RR · Temp · Kcal, period averages, sorting, note search and tag filters. Tap a blank value (—) to type it in, tap a filled one to delete just that, tap a note to edit it; swipe left to delete the day.
 
 ---
 
@@ -185,6 +185,7 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 - **GitHub sync** (set via the cloud button in v2, ⟳ in the classic app — a cloud with a tick means connected, a crossed-out cloud means not connected): each user's data is stored in `data/<user>.json`. The token is kept in the browser only.
 - **Merging:** there's one reading per date. If an entry changed in two places, this device's version wins. Entries deleted or replaced on a device are remembered, so a sync can't bring them back.
+- **Offline** *(v2)*: changes are kept on the device, even if the app is closed, and are merged and uploaded next time it connects.
 - **Saving:** saves run one at a time. Changes made during an upload go up together in one follow-up save, and a dropped connection gets one quiet retry. In v2 the cloud button shows each save (pulsing while saving, a green flash when saved, a red dot after a failed save until the next one succeeds) instead of a popup.
 - **CSV backup:** **≡ → Export CSV** saves `Baseline_Backup.csv` with the columns `date, hrv, rhr, temp, note, tag, activities, ectopy, rr, kcal, feel, sleep, naps`. `activities` holds Sick/Sauna/Cold, `kcal` holds the previous day's items as `Name=kcal;Name=kcal`, and `sleep` holds the night as `total/deep/core/rem/awake/start-end` (minutes, then clock times). **Import CSV** restores it (adding only what's missing).
 - **Updates:** in v2 the **Update** button on the right of the bottom bar shows the app version; tap it to check. When a newer version is ready it lights up with a dot and reads **Update** — tap to load it. (The classic app shows the version in its footer and an **UPDATE READY** button.)
@@ -195,7 +196,8 @@ Tap a tag pill (or **TAG**) to open the picker. Lit options are active; tap to t
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole app: HTML, CSS and JS in one file |
+| `v2/index.html` | Version 2, the one being developed: HTML, CSS and JS in one file |
+| `index.html` | The classic app, also one file (no longer changed) |
 | `sw.js` | Service worker: network-first HTML, cached fonts, icons and Chart.js |
 | `manifest.json` | PWA manifest |
 | `fonts/` | Self-hosted fonts |
