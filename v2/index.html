@@ -690,7 +690,7 @@
 <script>
 // ---------- Config ----------
 // Bump on every deploy — the update banner compares this against the deployed file.
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.13.0';
 const STORAGE_KEY = 'hrv_readings_v2';
 const BACKUP_KEY  = 'hrv_readings_backup';
 const LEGACY_KEYS = ['hrv_readings'];
@@ -914,6 +914,7 @@ function loadRecords() {
   tempBaselineSetDate = localStorage.getItem(userKey('temp_baseline_date')) || null;
   removedReadings = new Set(readStore('removed', []));
   removedRecords = new Set(readStore('removed_records', []));
+  lastSynced = readStore('last_synced');
   loadTune();
 }
 // Keep the named records on this device ('readings', 'baselines' or any key of RECORDS).
@@ -3047,25 +3048,37 @@ async function pullRemote() {
   foldIn(Array.isArray(data) ? { readings: data } : data, hasUnsynced() || changeCount !== before);
   return true;
 }
-// Fold a GitHub copy into this device's. With nothing unsynced here, GitHub's readings
-// are the truth (they carry other devices' edits and deletions). With changes still to
-// upload (`mine`), the two are merged and this device wins.
+// What GitHub's file held when this device last read or wrote it. A value here that still
+// matches it hasn't been touched on this device, so a different one on GitHub is newer.
+let lastSynced = null;
+function setSynced(data) { lastSynced = data; writeStore('last_synced', data); }
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Fold a GitHub copy into this device's, date by date: what was changed here since the
+// last sync stays, and everything else follows GitHub, including other devices' edits and
+// deletions. Without a last sync to compare with, this device's records win, and so do its
+// readings if it has changes to upload (`mine`).
 function foldIn(data, mine) {
-  const remote = data.readings ?? [];
-  setReadings(mine ? mergeReadings(remote, readings) : remote.filter(r => !isRemoved(r)));
+  const old = lastSynced || {}, oldReadings = old.readings && new Map(old.readings.map(r => [r.date, r]));
+  const changed = oldReadings ? readings.filter(r => !same(r, oldReadings.get(r.date))) : mine ? readings : [];
+  setReadings(mergeReadings(data.readings ?? [], changed));
   for (const [name, rec] of Object.entries(RECORDS)) {
-    const theirs = Object.fromEntries(Object.entries(data[name] || {}).filter(([d]) => !removedRecords.has(`${name}|${d}`)));
-    rec.set({ ...theirs, ...rec.get() });
+    const theirs = data[name], ours = rec.get(), was = old[name];
+    if (!theirs) continue;                           // missing from the file isn't the same as deleted
+    const kept = Object.entries(ours).filter(([d, v]) => !was || !same(v, was[d]));
+    const rest = Object.entries(theirs).filter(([d]) => !removedRecords.has(`${name}|${d}`));
+    rec.set(Object.fromEntries([...rest, ...kept]));
   }
   // Take the remote baselines when it has them; otherwise keep the local ones.
-  if (data.tempBaseline != null && (!mine || tempBaseline === null)) { tempBaseline = data.tempBaseline; tempBaselineSetDate = data.tempBaselineSetDate || null; }
-  if (data.rrBaseline != null && (!mine || rrBaseline === null)) { rrBaseline = data.rrBaseline; rrBaselineSetDate = data.rrBaselineSetDate || null; }
+  if (data.tempBaseline != null && (!mine || tempBaseline === null || tempBaseline === old.tempBaseline)) { tempBaseline = data.tempBaseline; tempBaselineSetDate = data.tempBaselineSetDate || null; }
+  if (data.rrBaseline != null && (!mine || rrBaseline === null || rrBaseline === old.rrBaseline)) { rrBaseline = data.rrBaseline; rrBaselineSetDate = data.rrBaselineSetDate || null; }
   if ((data.tune?.updatedAt || 0) > (tuneSettings.updatedAt || 0)) {
     tuneSettings = { ...TUNE_DEFAULTS, ...migrateTune({ ...data.tune }) };
     writeStore('tune', tuneSettings);
   }
-  if (data.lastResult && !mine) writeStore('last_result', Object.fromEntries(Object.entries(data.lastResult).map(([k, v]) => [k, decodeMojibake(v)])));
+  if (data.lastResult && (!mine || data.lastResult.savedAt > (resultDate() || ''))) writeStore('last_result', Object.fromEntries(Object.entries(data.lastResult).map(([k, v]) => [k, decodeMojibake(v)])));
   store('readings', 'baselines', ...Object.keys(RECORDS));
+  setSynced(data);
 }
 
 // Readings this device removed (deleted, or replaced by a re-import), as "id|date".
@@ -3118,10 +3131,11 @@ async function putToGitHub(attempt = 0) {
   if (!getGHToken()) return false;
   const sent = changeCount;
   const payload = { readings, dayTags, feel: feelData, naps: napData, sleep: sleepData, tune: tuneSettings, rhr: rhrData, rhrNotes, rr: rrData, rrBaseline, rrBaselineSetDate, temp: tempData, tempBaseline, tempBaselineSetDate, workout: workoutData, lastResult: readStore('last_result') };
-  const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+  const json = JSON.stringify(payload, null, 2), content = btoa(unescape(encodeURIComponent(json)));
   const res = await ghRequest('PUT', { message: 'Update HRV readings', content, ...(ghFileSha ? { sha: ghFileSha } : {}) });
   if (res && res.ok) {
     ghFileSha = (await res.json()).content.sha;
+    setSynced(JSON.parse(json));
     // Everything up to `sent` is on GitHub; anything changed since keeps the flag up.
     if (sent === changeCount) {
       writeStore('unsynced', false);
@@ -3157,7 +3171,7 @@ function showSyncModal() {
     <div class="modal-title">GitHub Sync</div>
     <div class="modal-desc">Enter a username (letters/numbers only) and a GitHub Personal Access Token with <strong>repo</strong> scope. Each username gets their own separate data file.<br><br>Create a token at: GitHub → Settings → Developer settings → Personal access tokens</div>
     <input id="userInput" type="text" placeholder="username (e.g. alex)" value="${currentUser}" class="modal-field">
-    <input id="patInput" type="text" placeholder="ghp_..." value="${currentToken}" class="modal-field">
+    <input id="patInput" type="password" autocomplete="off" placeholder="ghp_..." value="${currentToken}" class="modal-field">
     <div class="modal-actions">
       <button class="modal-btn cancel" data-close>CANCEL</button>
       <button class="modal-btn cancel" data-test>TEST</button>
@@ -3204,7 +3218,7 @@ function showSyncModal() {
     localStorage.setItem(GH_USER_KEY, user);
     localStorage.setItem(GH_PAT_KEY, token);
     ghFileSha = null;
-    if (before) { if (before !== user) loadRecords(); }
+    if (before) { if (before !== user) { loadRecords(); if (lastSynced) setSynced({ ...lastSynced, readings: null }); } }
     else {
       // First connection: whatever was logged here moves under the new name and goes up.
       store('baselines', ...Object.keys(RECORDS));
@@ -3490,7 +3504,7 @@ function showStatesModal() {
     + row('Catch-up', !(t.catchUp > 0) ? 'off — and with it the big-day cap: no load caps at all.'
       : cuSteps ? `two mornings after a big day, at best <b>${cuSteps[0]}</b> · after back-to-back <b>${cuSteps[1]}</b> · after three <b>${cuSteps[2]}</b> (${CATCHUP_NAMES[cu]}${cu !== t.catchUp ? `, ${CATCHUP_NAMES[t.catchUp]} moved by ${fs.name}` : ''}).`
       : `none right now — ${fs.name} eases your ${CATCHUP_NAMES[t.catchUp]} setting off. The big-day cap still applies.`)
-    + row('Primed', `after two easy days, with RHR at or near baseline, sleep fine and temperature and breathing normal: at least <b>A−</b>, however low the HRV — it dips with rest, so here it reads as freshness.`)
+    + row('Primed', `after two easy days (each <b>${easyLine(latestReadingDate()).toLocaleString()} kcal</b> or less), with RHR at or near baseline, sleep fine and temperature and breathing normal: at least <b>A−</b>, however low the HRV — it dips with rest, so here it reads as freshness.`)
     + row('Illness', `Sick tag or three warning signals → <b>C−</b>. Temperature and breathing both up, or <b>Symptoms</b> red → at best <b>C</b>.`);
   const symptoms = row('<span class="ref-c" style="color:var(--green)">Clear</span>', 'none of the illness signs raised.')
     + row('<span class="ref-c" style="color:#f59e0b">Watch</span>', 'one raised — temperature over +0.5°, breathing +1 or more, or RHR +5 or more without a big day behind it — or temperature and breathing both edging up.')
@@ -3596,7 +3610,7 @@ function showInfoModal() {
       The ring on the status card shows the day's grade: <strong>A+ · A · A−</strong> Prime (go hard), <strong>B+ · B · B−</strong> Ready (train as planned), <strong>C+ · C</strong> Steady (keep it aerobic), <strong>C−</strong> Recover (easy or rest).<br><br>
       <strong>The score</strong> starts from HRV judged against what's usual for you after your last 3 days' load (weighted towards yesterday, compared with your last 30 days), then your RHR zone, sleep — last night against your need (an unrecorded night counts as your average), your 3-night sleep debt (naps pay it down, 30 minutes each) and how restful it was — and penalties for raised breathing rate or temperature, or a fast ramp in load.<br><br>
       <strong>The letter</strong> comes from your own scale: the cut-offs are set from your scores so Prime is about your best 20% of mornings, Ready 45%, Steady 25%, Recover 10% (a standard scale until 60 mornings). The breakdown shows where today's score sits on it.<br><br>
-      <strong>Rules</strong> then adjust it. A big day — your usual big day (8% above your median training day), moved by your Fitness setting, or a 200TSS+ or Race tag — caps the next morning at B− (C+ after a much bigger one); two days later, when it tends to catch up, it's capped at C+ (C after back-to-back big days, C− after three, on Medium catch-up). <strong>Primed</strong>: after two easy days, with RHR at or near baseline, sleep fine and temperature and breathing normal, it's at least A− however low the HRV — HRV dips with rest, so on such a morning it reads as freshness, not fatigue. Sick or a triple alarm means Recover.<br><br>
+      <strong>Rules</strong> then adjust it. A big day — your usual big day (8% above your median training day), moved by your Fitness setting, or a 200TSS+ or Race tag — caps the next morning at B− (C+ after a much bigger one); two days later, when it tends to catch up, it's capped at C+ (C after back-to-back big days, C− after three, on Medium catch-up). <strong>Primed</strong>: after two easy days (each no more than 70% of your 42-day load), with RHR at or near baseline, sleep fine and temperature and breathing normal, it's at least A− however low the HRV — HRV dips with rest, so on such a morning it reads as freshness, not fatigue. Sick or a triple alarm means Recover.<br><br>
       <strong>Tap the ring to tune it</strong>: <em>Fitness</em> (your form, Light · Base · Good · Sweet spot · High · Over, which moves the big-day line and the catch-up), <em>Catch-up</em>, <em>Sleep need</em> and the <em>HRV</em> and <em>RHR</em> weights. Changes apply as you slide, with a 14-day strip and a breakdown of why today got its grade. <em>★ Save favourite</em> keeps your settings to come back to. Settings sync like your data.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYMPTOMS</strong><br>
@@ -3606,7 +3620,7 @@ function showInfoModal() {
       This is the redesigned version. The theme button (top right) cycles <strong>Auto</strong> (follows your phone's light/dark setting) → <strong>Light</strong> → <strong>Dark</strong>. The status card's outer ring is today's recovery grade (tap it to tune); the inner ring is your RHR zone. It shares all its data with the classic version.<br><br>
 
       <strong style="color:var(--accent);letter-spacing:1px;">SYNC, BACKUP &amp; UPDATES</strong><br>
-      Each user's data syncs to their own file on GitHub, set up from the <em>cloud</em> button at the top: a cloud with a tick means sync is connected, a crossed-out cloud means it isn't. It also shows each save: it pulses while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. Changes made offline are kept on this device, even if you close the app, and go up next time it connects. If the same entry was changed in two places, the version on this device wins rather than creating a duplicate. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.
+      Each user's data syncs to their own file on GitHub, set up from the <em>cloud</em> button at the top: a cloud with a tick means sync is connected, a crossed-out cloud means it isn't. It also shows each save: it pulses while saving, flashes green when saved, and keeps a red dot after a failed save until the next one succeeds. Changes made offline are kept on this device, even if you close the app, and go up next time it connects. Edits and deletions made on one device reach your others; if the same entry was changed on two devices before they synced, the last one to sync wins. ≡ → Export CSV saves <em>Baseline_Backup.csv</em> with HRV, RHR, temp, notes, tags, activities, ectopy, RR, kcal items, feel, sleep and naps; Import CSV restores it. The <em>Update</em> button at the right of the bar at the bottom shows the app version — tap it to check for updates. When a newer version is ready it lights up with a dot and reads <em>Update</em>; tap it to load the new version.
 
     </div>
     <button class="modal-btn" style="margin-top:12px;" data-close>CLOSE</button>
@@ -3800,6 +3814,8 @@ const loadAvg = (date, n) => {
 // The 42-day load, like CTL, once there are 7 weeks of history; and the 7-day, like ATL.
 const longLoad  = memo(date => kcalDays()[0]?.[0] <= isoAdd(date, -49) ? loadAvg(date, 42) : null);
 const shortLoad = date => loadAvg(date, 7);
+// The most a day can hold and still count as easy, for Primed: 70% of your 42-day load
+const easyLine  = date => { const long = longLoad(date); return long ? Math.round(0.7 * long) : 1500; };
 // Your usual big day, worked out from your own history: 8% above your median training
 // day over the last year (2,500 until 20 training days are logged). Fitness moves it.
 const bigBase = memo(() => {
@@ -3988,8 +4004,8 @@ const computeGrade = memo((date, t = tuneSettings) => {
   // fatigue — as long as everything else says fresh. Then the grade is at least A−.
   // Unrecorded sleep counts as an average night, and unrecorded temperature or breathing
   // don't block it; a missing RHR does.
-  const rhr = rhrData[date], rrDev = rrDevFor(date), tDev = tempDevFor(date), need = sleepNeedFor(t), night = nightTotal(date), long = longLoad(date);
-  const easy = act.every(a => !a.big) && (act[0].kcal + act[1].kcal) / 2 <= (long ? 0.7 * long : 1500);
+  const rhr = rhrData[date], rrDev = rrDevFor(date), tDev = tempDevFor(date), need = sleepNeedFor(t), night = nightTotal(date);
+  const easy = act.every(a => !a.big && a.kcal <= easyLine(date));
   const fresh = rhr <= rhrBaseline + 1 && (!night || (night >= need - 30 && sleepDebt(date, need).short <= 45)) && !(tDev > TEMP_ANOMALY) && !(rrDev >= RR_ANOMALY);
   if (easy && fresh && !isSick(date) && fitState(t).name !== 'Over' && worseGrade(grade, 'A−') === grade && grade !== 'A−') {
     const kcals = act.map(a => fmtLoad(a.kcal)).join(' · '), lowHrv = readingOn(date).hrv < expectedHRV(date);
