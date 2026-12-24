@@ -1851,7 +1851,11 @@
       "id": 410,
       "date": "2026-12-25",
       "hrv": 78,
-      "tag": "250TSS+"
+      "tag": "250TSS+",
+      "extras": [
+        "Sauna",
+        "Cold"
+      ]
     }
   ],
   "dayTags": {
