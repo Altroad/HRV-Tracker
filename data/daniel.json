@@ -1862,7 +1862,8 @@
       "id": 411,
       "date": "2026-12-26",
       "hrv": 88,
-      "tag": "Active Recovery"
+      "tag": "Active Recovery",
+      "ectopy": "X"
     }
   ],
   "dayTags": {
