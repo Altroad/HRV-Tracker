@@ -1889,7 +1889,8 @@
     {
       "id": 415,
       "date": "2026-12-30",
-      "hrv": 75
+      "hrv": 75,
+      "tag": "Active Recovery"
     }
   ],
   "dayTags": {
