@@ -1923,7 +1923,11 @@
       "id": 418,
       "date": "2027-01-02",
       "hrv": 62,
-      "tag": "Active Recovery"
+      "tag": "Active Recovery",
+      "extras": [
+        "Sauna",
+        "Cold"
+      ]
     }
   ],
   "dayTags": {
